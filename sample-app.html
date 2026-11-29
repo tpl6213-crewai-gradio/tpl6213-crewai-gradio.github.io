@@ -97,31 +97,68 @@
     </div>
 
     <h2 id="design">3.5 Design of multi-agent orchestration</h2>
-    <p class="todo">Add the flowchart (PNG exported from report/flowchart.md): UI input → validate key → create agents → create tasks → Crew (sequential) → agent 1 + scrape tool → task_callback → agent 2 → final answer streamed back to the chat window, including the error paths.</p>
-    <p class="todo">Describe each step of the flowchart in plain language.</p>
+    <p>The design is shown in two flowcharts. Figure 1 follows one request from the user's input to the chat window, including the error paths. Figure 2 zooms in on the multi-agent part: how the two CrewAI agents run in a background thread while the main thread streams their progress to the page. Line numbers (L) refer to <code>app.py</code> at commit <code>a850384</code>.</p>
+    <p><strong>Legend:</strong> blue parallelograms are user input or screen output, diamonds are decisions, red boxes are error paths, the yellow cylinder is the shared message queue, and dotted arrows are messages passed through the queue or rare paths.</p>
+
+    <figure>
+      <img src="img/flowchart-1-overview.png" alt="Flowchart from server start, API key entry and question input, through the key check and SupportCrew creation, to agent set-up, streaming, and the error paths, ending with the chat window being redrawn">
+      <figcaption>Figure 1. Overview: from user input to the chat window.</figcaption>
+    </figure>
+
+    <h3>Steps in Figure 1</h3>
+    <ol>
+      <li><strong>Server starts</strong> (L306–309). <code>create_demo()</code> builds the page once and sets <code>support_crew = None</code> (L220).</li>
+      <li><strong>Enter the API key</strong> (L300). Pressing Enter runs <code>show_interface()</code> (L291–298), which hides the key box and shows the chat window, the inquiry and URL boxes, and the button. It does not check the key.</li>
+      <li><strong>Ask a question</strong> (L301–302). Clicking <em>Get Support</em> or pressing Enter calls <code>process_input</code> with the question, the URL, the chat history and the key.</li>
+      <li><strong>Check the key</strong> (L259–267). If the key is empty, the app shows "Please provide an OpenAI API key." and stops.</li>
+      <li><strong>Create the crew object once</strong> (L258, L269–270). Through <code>nonlocal</code>, <code>process_input</code> changes the variable that belongs to <code>create_demo()</code>. A <code>SupportCrew</code> is created only on the first request since the server started, so a key typed later is ignored.</li>
+      <li><strong>Echo the question</strong> (L272–277) so it appears in the chat at once.</li>
+      <li><strong>Set up the agents</strong> (L169, L38–67). The key goes into the <code>OPENAI_API_KEY</code> environment variable, a <code>ScrapeWebsiteTool</code> is created for the URL, and the two agents are created with a role, a goal and a backstory. If this fails, an error card is shown instead (L211–217).</li>
+      <li><strong>Run and stream</strong> (Figure 2). Each batch of new messages is added to the history and yielded (L280–282), so Gradio redraws the chat window while the agents are still working.</li>
+    </ol>
+
+    <figure>
+      <img src="img/flowchart-2-orchestration.png" alt="Flowchart of the crew: a background thread runs task 1 (support agent with the scrape tool) then task 2 (QA agent), putting messages on a queue after each task; the main thread polls the queue every 0.1 seconds and yields new messages to the chat window">
+      <figcaption>Figure 2. Multi-agent orchestration and live streaming.</figcaption>
+    </figure>
+
+    <h3>Steps in Figure 2</h3>
+    <ol>
+      <li><strong>Announce the start</strong> (L172–181). A "Process Started" card is yielded straight away, then the first agent's name and task are put on the queue.</li>
+      <li><strong>Build the crew</strong> (L183–188). <code>create_tasks()</code> (L70–107) returns two tasks: answer the inquiry (support agent, may use the scrape tool) and review the answer (QA agent). No <code>process</code> argument is given, so CrewAI uses its default, the sequential process: tasks run in list order, and the output of task 1 becomes context for task 2 (CrewAI, n.d.).</li>
+      <li><strong>Start a worker thread</strong> (L190–202). <code>crew.kickoff()</code> can take a minute or more, so it runs in a separate thread to keep the page responsive.</li>
+      <li><strong>Agent 1 works.</strong> The Senior Support Representative reads the documentation page with <code>ScrapeWebsiteTool</code> and drafts an answer.</li>
+      <li><strong>Callback after task 1</strong> (L133–140, L160–166, L125–131). CrewAI calls <code>task_callback</code> after each task. It keeps the text after <code>## Final Answer:</code>, queues the draft, and <code>setup_next_agent()</code> switches <code>current_agent</code> to the QA specialist and queues its name and task.</li>
+      <li><strong>Agent 2 works.</strong> The Support Quality Assurance Specialist reviews and polishes the draft.</li>
+      <li><strong>Callback after task 2</strong> (L142–159). Because <code>current_agent</code> is now the QA specialist, the callback queues a "Final Response" card and the answer, with extra blank lines so that the Markdown renders cleanly.</li>
+      <li><strong>Errors in the worker</strong> (L193–199). Any exception, such as OpenAI rejecting an invalid key (HTTP 401), is caught inside the thread and put on the queue as an error card.</li>
+      <li><strong>Queue and polling loop</strong> (L12–25, L204–209). The worker thread only puts messages on a thread-safe <code>queue.Queue</code>; the main thread only takes them off. The main thread loops while the thread is alive or the queue still has messages, yields any new messages, and waits 0.1 s with <code>await asyncio.sleep(0.1)</code>. When the thread has ended and the queue is empty, the loop ends.</li>
+    </ol>
+
+    <p><strong>Why this is multi-agent orchestration:</strong> two agents with different roles (draft, then quality check) are coordinated by a <code>Crew</code> rather than called directly; the crew decides the order, passes the first agent's output to the second, and reports progress through a callback. Only the first agent is given a tool, and it decides by itself when to use it.</p>
 
     <h2 id="outputs">3.6 Output of each step</h2>
 
     <figure>
       <img src="img/01-api-key-screen.jpg" alt="The app's first screen, with a password box for the OpenAI API key">
-      <figcaption>Figure 1. First screen: the user types an OpenAI API key and presses Enter.</figcaption>
+      <figcaption>Figure 3. First screen: the user types an OpenAI API key and presses Enter.</figcaption>
     </figure>
 
     <figure>
       <img src="img/02-input-form.jpg" alt="The input form with fields for the inquiry and the documentation URL">
-      <figcaption>Figure 2. After the key is entered, the chat window and the inquiry and documentation URL fields appear.</figcaption>
+      <figcaption>Figure 4. After the key is entered, the chat window and the inquiry and documentation URL fields appear.</figcaption>
     </figure>
 
     <p class="todo">Add screenshots of a successful run: agent 1 working, agent 2 working, and the final answer (needs a valid OpenAI API key).</p>
 
     <figure>
       <img src="img/05-error-missing-key.jpg" alt="Chat window showing the message 'Please provide an OpenAI API key.'">
-      <figcaption>Figure 3. Error path: no API key. The app replies "Please provide an OpenAI API key." (lines 259–267).</figcaption>
+      <figcaption>Figure 5. Error path: no API key. The app replies "Please provide an OpenAI API key." (lines 259–267).</figcaption>
     </figure>
 
     <figure>
       <img src="img/06-error-invalid-key.jpg" alt="Chat window showing Process Started, the Senior Support Representative task, and an Error card with error code 401">
-      <figcaption>Figure 4. Error path: invalid API key. The first agent starts, then OpenAI rejects the key (error 401) and the error is shown in the chat.</figcaption>
+      <figcaption>Figure 6. Error path: invalid API key. The first agent starts, then OpenAI rejects the key (error 401) and the error is shown in the chat.</figcaption>
     </figure>
 
     <nav class="pager" aria-label="Page navigation">
