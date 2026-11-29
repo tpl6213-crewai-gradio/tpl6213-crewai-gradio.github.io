@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=20261130">
+  <link rel="stylesheet" href="css/style.css?v=2026113002">
 </head>
 <body class="landing">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -56,7 +56,7 @@
 <main id="content">
 
   <!-- Hero -->
-  <section class="l-hero" aria-labelledby="hero-title">
+  <section class="l-hero screen" aria-labelledby="hero-title">
     <canvas class="rain" data-ascii-rain data-density="0.75" data-fps="20" aria-hidden="true"></canvas>
     <div class="container l-hero-grid">
       <div class="l-hero-copy">
@@ -103,20 +103,20 @@
         <figcaption>Illustration based on the app's own step labels (<code>app.py</code>, lines 128–181).</figcaption>
       </figure>
     </div>
-  </section>
 
-  <!-- Numbers strip -->
-  <section class="stats" aria-label="Project in numbers">
-    <div class="container stats-grid">
-      <div class="stat"><span class="stat-num">4</span><span class="stat-label">group members</span></div>
-      <div class="stat"><span class="stat-num">2</span><span class="stat-label">AI agents working in sequence</span></div>
-      <div class="stat"><span class="stat-num">309</span><span class="stat-label">lines of Python analysed</span></div>
-      <div class="stat"><span class="stat-num">4</span><span class="stat-label">language elements studied</span></div>
+    <!-- Numbers strip: part of the first screen -->
+    <div class="container hero-stats">
+      <dl class="stats-grid" aria-label="Project in numbers">
+        <div class="stat"><dt class="stat-label">group members</dt><dd class="stat-num">4</dd></div>
+        <div class="stat"><dt class="stat-label">AI agents working in sequence</dt><dd class="stat-num">2</dd></div>
+        <div class="stat"><dt class="stat-label">lines of Python analysed</dt><dd class="stat-num">309</dd></div>
+        <div class="stat"><dt class="stat-label">language elements studied</dt><dd class="stat-num">4</dd></div>
+      </dl>
     </div>
   </section>
 
   <!-- Research focus -->
-  <section id="research" class="l-section" aria-labelledby="research-title">
+  <section id="research" class="l-section screen" aria-labelledby="research-title">
     <div class="container">
       <div class="section-head center">
         <span class="kicker">Research focus</span>
@@ -159,7 +159,7 @@
   </section>
 
   <!-- Team -->
-  <section id="team" class="l-section l-soft" aria-labelledby="team-title">
+  <section id="team" class="l-section l-soft screen" aria-labelledby="team-title">
     <div class="container">
       <div class="section-head center">
         <span class="kicker">Our team</span>
@@ -198,7 +198,7 @@
   </section>
 
   <!-- Report contents -->
-  <section id="report" class="l-section" aria-labelledby="report-title">
+  <section id="report" class="l-section screen" aria-labelledby="report-title">
     <div class="container">
       <div class="section-head center">
         <span class="kicker">The report</span>
@@ -284,6 +284,6 @@
     </nav>
   </div>
 </footer>
-<script src="js/ascii-rain.js?v=20261130" defer></script>
+<script src="js/ascii-rain.js?v=2026113002" defer></script>
 </body>
 </html>
