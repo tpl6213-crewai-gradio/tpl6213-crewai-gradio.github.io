@@ -38,13 +38,70 @@
     <p class="todo">What Gradio and CrewAI are mostly used for, with sample apps (quote and cite every source).</p>
 
     <h2 id="popularity">1.4 Popularity</h2>
-    <p>The guidelines ask for graphs or statistics from at least two independent sources. For frameworks too new for an index, GitHub activity and package download statistics are accepted.</p>
-    <h3>Source 1</h3>
-    <p class="todo">Graph or statistic, how the data was collected, possible bias, conclusion.</p>
-    <h3>Source 2</h3>
-    <p class="todo">Graph or statistic, how the data was collected, possible bias, conclusion.</p>
-    <h3>Conclusion</h3>
-    <p class="todo">Overall conclusion on popularity.</p>
+    <p>The guidelines ask for graphs or statistics from at least two independent sources; for frameworks too new for an index, GitHub activity and package download statistics are accepted. We use both: <strong>(1) GitHub activity</strong>, which measures interest from developers, and <strong>(2) PyPI download statistics</strong>, which count how often the package is installed. A number on its own does not show popularity, so each framework is compared with its closest peers: CrewAI with LangGraph and Microsoft AutoGen (multi-agent frameworks), and Gradio with Streamlit (Python web UI frameworks). All data was collected on 30 November 2026.</p>
+
+    <h3 id="popularity-github">Source 1: GitHub repository activity</h3>
+    <figure>
+      <img src="img/popularity-github.png" alt="Three bar charts. Stars: AutoGen 61,969, CrewAI 61,361, Streamlit 46,559, LangGraph 45,570, Gradio 44,192. Stars per month: CrewAI 1,654, AutoGen 1,573, LangGraph 1,149, Streamlit 534, Gradio 464. Commits in the last 52 weeks: Streamlit 4,667, CrewAI 1,438, LangGraph 920, Gradio 727, AutoGen 6.">
+      <figcaption>Figure 1-1. GitHub stars, stars per month since creation, and commits in the last 52 weeks. CrewAI and Gradio are blue; peer frameworks are gray.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Framework</th><th>Stars</th><th>Forks</th><th>Contributors*</th><th>Commits, last 52 weeks</th><th>Created</th><th>Stars per month</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>CrewAI</strong></td><td>61,361</td><td>9,329</td><td>396</td><td>1,438</td><td>Oct 2023</td><td>1,654</td></tr>
+          <tr><td>LangGraph</td><td>45,570</td><td>7,887</td><td>295</td><td>920</td><td>Aug 2023</td><td>1,149</td></tr>
+          <tr><td>AutoGen</td><td>61,969</td><td>9,430</td><td>536</td><td>6</td><td>Aug 2023</td><td>1,573</td></tr>
+          <tr><td><strong>Gradio</strong></td><td>44,192</td><td>3,694</td><td>505</td><td>727</td><td>Dec 2018</td><td>464</td></tr>
+          <tr><td>Streamlit</td><td>46,559</td><td>4,465</td><td>339</td><td>4,667</td><td>Aug 2019</td><td>534</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">* Counted from GitHub's contributors list including anonymous commits; GitHub may cap this list for very large repositories, so treat it as approximate.</p>
+    <p><strong>How the data was collected.</strong> A short Python script called the public GitHub REST API (GitHub, n.d.) for each repository's stars, forks, creation date, contributors and commits per week over the last 52 weeks. "Stars per month" is total stars divided by the repository's age in months, so that older repositories do not look stronger only because they have had longer to collect stars.</p>
+    <p><strong>Bias and limits.</strong></p>
+    <ul>
+      <li><strong>A star is a bookmark, not use.</strong> People star projects out of curiosity and rarely remove the star. AutoGen has the most stars of the five but only 6 commits in the last year: stars keep counting after work on a project slows down.</li>
+      <li><strong>Stars favour hyped topics.</strong> AI-agent projects collected stars very quickly in 2023–2024, so all three agent frameworks have far more stars per month than the two UI frameworks.</li>
+      <li><strong>No growth curve.</strong> The usual star-history method reads the date of each star from GitHub's stargazer list, but on 30 November 2026 that list returned "404 Not Found" (REST) and an empty list (GraphQL) even for public repositories. We therefore only have today's totals.</li>
+      <li><strong>Commits measure work, not popularity.</strong> They show the project is actively maintained, which matters for a framework we teach with.</li>
+    </ul>
+    <p><strong>Conclusion (GitHub).</strong> CrewAI attracts the most developer attention among the three multi-agent frameworks: level with AutoGen in total stars, highest in stars per month (1,654) and the most actively developed (1,438 commits in a year). Gradio and Streamlit are close in stars (44k vs 47k); Streamlit has far more commits but Gradio has more contributors. Both CrewAI and Gradio are popular, actively maintained projects.</p>
+
+    <h3 id="popularity-pypi">Source 2: PyPI download statistics</h3>
+    <figure>
+      <img src="img/popularity-pypi.png" alt="Two line charts of weekly downloads on a log scale, June to November 2026. Left: LangGraph about 10 to 17 million, CrewAI about 0.6 million after August with a spike to 11 million before it, AutoGen about 90 thousand. Right: Streamlit about 4 to 7 million, Gradio about 1.2 to 4 million. All lines drop together between the weeks of 17 and 24 August.">
+      <figcaption>Figure 1-2. Weekly PyPI downloads, June to November 2026 (log scale). CrewAI and Gradio are blue; peers are gray. "AutoGen" is the package <code>autogen-agentchat</code>. The shaded band marks the week in which every package dropped at once.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Framework</th><th>PyPI package</th><th>Average downloads per week, 31 Aug – 22 Nov 2026</th><th>Change, first 4 vs last 4 of those weeks</th><th>Downloads, last 30 days</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>CrewAI</strong></td><td><code>crewai</code></td><td>594,745</td><td>+4.1%</td><td>2,482,049</td></tr>
+          <tr><td>LangGraph</td><td><code>langgraph</code></td><td>12,254,128</td><td>+40.3%</td><td>60,109,952</td></tr>
+          <tr><td>AutoGen</td><td><code>autogen-agentchat</code></td><td>93,524</td><td>+11.9%</td><td>420,864</td></tr>
+          <tr><td><strong>Gradio</strong></td><td><code>gradio</code></td><td>1,342,741</td><td>+17.2%</td><td>5,938,231</td></tr>
+          <tr><td>Streamlit</td><td><code>streamlit</code></td><td>5,010,784</td><td>+21.4%</td><td>22,011,030</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>How the data was collected.</strong> The script read the public JSON API of pypistats.org, which summarises the official PyPI download records published in Google BigQuery and leaves out downloads by known PyPI mirrors (Flynn, n.d.). The API gives daily downloads for about the last 180 days; we added them up into complete Monday-to-Sunday weeks (1 June to 22 November 2026).</p>
+    <p><strong>Bias and limits.</strong></p>
+    <ul>
+      <li><strong>A download is not a user.</strong> Every automated test run, Docker build or cloud deployment downloads the package again.</li>
+      <li><strong>Dependencies inflate the count.</strong> A package that other popular packages depend on is downloaded whenever they are installed; LangGraph's very high count is partly of this kind.</li>
+      <li><strong>A sudden change in August 2026.</strong> Between the weeks of 17 and 24 August, all five packages dropped at the same time (for example CrewAI from 11.2 million to 1.6 million a week, Gradio from 3.6 million to 1.4 million). Five unrelated projects do not lose users in the same week, so this is most likely a change in how downloads were recorded or in large automated downloaders; we did not find the cause. CrewAI's earlier rise to 11.2 million a week also looks automated. We therefore compare the frameworks only over the 12 stable weeks after the drop.</li>
+      <li><strong>Short window.</strong> pypistats keeps only about six months of daily data.</li>
+    </ul>
+    <p><strong>Conclusion (PyPI).</strong> Both frameworks are installed in large numbers every week: about 0.6 million for CrewAI and 1.3 million for Gradio, and both were stable or growing over the 12 stable weeks (+4.1% and +17.2%). CrewAI is installed about six times as often as AutoGen but about twenty times less than LangGraph; Gradio is installed about a quarter as often as Streamlit.</p>
+
+    <h3 id="popularity-conclusion">Overall conclusion</h3>
+    <p>The two sources agree that <strong>Gradio and CrewAI are both popular and in active use today</strong>: tens of thousands of GitHub stars, steady development, and hundreds of thousands to millions of installs every week. They disagree on <em>how</em> popular CrewAI is: it leads the multi-agent frameworks on GitHub, but LangGraph is far ahead in real installs. A fair summary is that CrewAI is the most <em>watched</em> multi-agent framework and a well-used one, but not the most <em>installed</em>, while Gradio is a widely used Python web UI framework, second to Streamlit in both sources. The framework combination we chose is therefore current and widely used, not an abandoned or niche tool.</p>
+    <p class="note">Data and scripts: <code>docs/data/</code> and <code>scripts/popularity/</code> in the project folder (Extra, not from the sample app), so the figures can be re-checked.</p>
 
     <h2 id="implementation">1.5 Implementation method (Lecture 1)</h2>
     <p class="todo">Compilation, pure interpretation or hybrid. (CPython compiles to bytecode, then interprets it.)</p>
