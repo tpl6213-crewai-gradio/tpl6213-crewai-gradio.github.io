@@ -19,6 +19,7 @@
       <li><a href="subprograms.html">2d Subprograms</a></li>
       <li><a href="sample-app.html" aria-current="page">3 Sample Application</a></li>
       <li class="sub"><a href="#source">Source &amp; licence</a></li>
+      <li class="sub"><a href="#candidates">Why this app</a></li>
       <li class="sub"><a href="#live-demo">Live demo</a></li>
       <li class="sub"><a href="#coverage-map">Coverage map</a></li>
       <li class="sub"><a href="#design">Design &amp; flowchart</a></li>
@@ -55,6 +56,28 @@
       </table>
     </div>
     <p>We did not change <code>app.py</code>. To run it on current package versions we only changed configuration (the Gradio version); see the deployment notes below.</p>
+
+    <h3 id="candidates">Why we chose this app: three planned sources</h3>
+    <p>We compared three open-source apps that use Gradio and CrewAI for multi-agent orchestration. All links were re-checked on 30 November 2026.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>App and author</th><th>Licence</th><th>Framework</th><th>Agents</th><th>Hosting</th><th>Decision</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><a href="https://huggingface.co/spaces/dromerosm/crewai-multiagent-research">CrewAI Multiagent Research Tool</a> by dromerosm (dromerosm, 2026)</td><td>CC BY-NC-ND 4.0</td><td>Gradio 6.2.0 + CrewAI</td><td>Researcher searches the web, then Editor writes a report (sequential)</td><td>Hugging Face Space</td><td>Alternative</td></tr>
+          <tr><td>2</td><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent">CrewAI Gradio Support Agent</a> by Yuvraj Sharma (Sharma, 2025)</td><td>MIT</td><td>Gradio 5.12.0 (run on 5.50.0) + CrewAI</td><td>Support Representative scrapes a documentation page and drafts an answer, then a QA Specialist reviews it (sequential)</td><td>Hugging Face Space</td><td><strong>Chosen</strong></td></tr>
+          <tr><td>3</td><td><a href="https://github.com/EloiRamos/deploy-agentic-rag">deploy-agentic-rag</a> by EloiRamos (EloiRamos, 2025)</td><td>MIT</td><td>Gradio 5.49+ + CrewAI + LitServe</td><td>Researcher searches the web with SerperDev, then Writer writes the answer (sequential)</td><td>Local only: needs Ollama with the Qwen 3 4B model</td><td>Alternative</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Reasons for choosing #2:</p>
+    <ul>
+      <li><strong>Licence:</strong> MIT lets us copy, run, host and quote the app as long as we keep the copyright notice. #1's CC BY-NC-ND licence does not allow sharing adapted versions, and we had to change the Gradio version to run the app.</li>
+      <li><strong>Free hosting:</strong> #2 is already a Hugging Face Space and can be duplicated onto free CPU hardware. #3 runs a local model through Ollama, which a free CPU Space cannot run in practice, and it also needs a SerperDev API key.</li>
+      <li><strong>Fit for analysis and training:</strong> #2 is one 309-line file in which all four basic elements can be found. #1 is 1,425 lines in one file, too long to explain in a 15-minute training.</li>
+      <li><strong>Visible orchestration:</strong> #2 streams each agent's progress into the chat window, so the audience can watch the first agent hand over to the second.</li>
+    </ul>
 
     <h2 id="live-demo">3.3 Live demo (free hosting)</h2>
     <p class="todo">Add the URL of the group's own Hugging Face Space here, plus a note that visitors need their own OpenAI API key.</p>
