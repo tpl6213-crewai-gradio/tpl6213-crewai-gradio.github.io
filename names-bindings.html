@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2a Names &amp; Bindings | Python Web with Gradio and CrewAI – TPL 6213</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="site">
+  <nav class="sidebar" aria-label="Report sections">
+    <a class="brand" href="index.html">Python Web: Gradio + CrewAI<small>TPL 6213 Group Project</small></a>
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="background.html">1 Background</a></li>
+      <li><a href="names-bindings.html" aria-current="page">2a Names &amp; Bindings</a></li>
+      <li><a href="expressions.html">2b Expressions &amp; Assignment</a></li>
+      <li><a href="control-structures.html">2c Control Structures</a></li>
+      <li><a href="subprograms.html">2d Subprograms</a></li>
+      <li><a href="sample-app.html">3 Sample Application</a></li>
+      <li><a href="training.html">4 Training</a></li>
+      <li><a href="references.html">5 References</a></li>
+      <li><a href="declaration.html">Declaration</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>2a Names and Bindings</h1>
+    <p class="lead">Lecture 6. Owner: TODO (member name)</p>
+
+    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+
+    <h2 id="in-the-app">2a.1 In the sample app</h2>
+    <p>The variable <code>support_crew</code> is bound in <code>create_demo()</code>:</p>
+<pre><code>def create_demo():
+    support_crew = None</code></pre>
+    <p class="code-source">app.py, lines 219–220</p>
+
+    <p>The nested function <code>process_input</code> declares it <code>nonlocal</code>:</p>
+<pre><code>        async def process_input(inquiry_text, website_url_text, history, api_key):
+            nonlocal support_crew</code></pre>
+    <p class="code-source">app.py, lines 257–258</p>
+
+    <p>and rebinds it on the first request:</p>
+<pre><code>            if support_crew is None:
+                support_crew = SupportCrew(api_key=api_key)</code></pre>
+    <p class="code-source">app.py, lines 269–270</p>
+
+    <h3>Scope, lifetime and binding time</h3>
+    <p class="todo">Explain the scope (local to create_demo, visible in the closure), lifetime (whole server process) and binding time (run time) of support_crew. Contrast with the plain local messages in get_messages() (line 22) and the instance attribute self.api_key (line 30).</p>
+
+    <h2 id="alternatives">2a.2 Alternatives in Python</h2>
+    <p class="todo">Compare local, global, nonlocal (closure), class attributes and instance attributes. Give a short example of each and say when to use it.</p>
+
+    <h2 id="evaluation">2a.3 Evaluation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <tbody>
+          <tr><td>Readability</td><td>TODO</td></tr>
+          <tr><td>Writability</td><td>TODO</td></tr>
+          <tr><td>Reliability</td><td>TODO</td></tr>
+          <tr><td>Cost</td><td>TODO</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="pitfall">2a.4 Pitfall</h2>
+    <p>Because <code>support_crew</code> lives for the whole server process, the API key is fixed by the first request (lines 269–270). Typing a different key later in the same session changes nothing until the server restarts. We observed this while testing the app on 2026-11-28.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+      <p class="todo">Add a runnable snippet from extras/pitfalls/ that shows UnboundLocalError when nonlocal is missing, with an explanation.</p>
+    </div>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="background.html">&larr; 1 Background</a>
+      <a href="expressions.html">2b Expressions &amp; Assignment &rarr;</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>

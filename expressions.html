@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2b Expressions &amp; Assignment | Python Web with Gradio and CrewAI – TPL 6213</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="site">
+  <nav class="sidebar" aria-label="Report sections">
+    <a class="brand" href="index.html">Python Web: Gradio + CrewAI<small>TPL 6213 Group Project</small></a>
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="background.html">1 Background</a></li>
+      <li><a href="names-bindings.html">2a Names &amp; Bindings</a></li>
+      <li><a href="expressions.html" aria-current="page">2b Expressions &amp; Assignment</a></li>
+      <li><a href="control-structures.html">2c Control Structures</a></li>
+      <li><a href="subprograms.html">2d Subprograms</a></li>
+      <li><a href="sample-app.html">3 Sample Application</a></li>
+      <li><a href="training.html">4 Training</a></li>
+      <li><a href="references.html">5 References</a></li>
+      <li><a href="declaration.html">Declaration</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>2b Expressions and Assignment</h1>
+    <p class="lead">Lecture 7. Owner: TODO (member name)</p>
+
+    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+
+    <h2 id="in-the-app">2b.1 In the sample app</h2>
+    <p>A Boolean expression that mixes <code>or</code> and <code>not</code>:</p>
+<pre><code>            while thread.is_alive() or not self.message_queue.message_queue.empty():</code></pre>
+    <p class="code-source">app.py, line 204</p>
+
+    <p>Method call, subscript and method call in one expression:</p>
+<pre><code>                content = raw_output.split("## Final Answer:")[1].strip()</code></pre>
+    <p class="code-source">app.py, line 138</p>
+
+    <p>An assignment whose value comes from <code>or</code>:</p>
+<pre><code>                history = history or []</code></pre>
+    <p class="code-source">app.py, line 260</p>
+
+    <h3>Precedence, evaluation order and type conversion</h3>
+    <p class="todo">Explain that not binds tighter than or (A or (not B)), short-circuit evaluation, left-to-right evaluation of the chained call, and that or returns an operand rather than a bool (implicit truthiness of None and []). Mention the explicit conversion str(e) (lines 194, 197).</p>
+
+    <h2 id="alternatives">2b.2 Alternatives in Python</h2>
+    <p class="todo">Compare, for example: x or default vs a conditional expression vs an explicit if; str.split vs str.partition; plain assignment vs augmented assignment vs the walrus operator :=. Short example of each and when to use it.</p>
+
+    <h2 id="evaluation">2b.3 Evaluation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <tbody>
+          <tr><td>Readability</td><td>TODO</td></tr>
+          <tr><td>Writability</td><td>TODO</td></tr>
+          <tr><td>Reliability</td><td>TODO</td></tr>
+          <tr><td>Cost</td><td>TODO</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="pitfall">2b.4 Pitfall</h2>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+      <p class="todo">Add a runnable snippet from extras/pitfalls/, e.g. IndexError from split(...)[1] when the marker is missing, or an and/or precedence surprise, with an explanation.</p>
+    </div>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="names-bindings.html">&larr; 2a Names &amp; Bindings</a>
+      <a href="control-structures.html">2c Control Structures &rarr;</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3 Sample Application | Python Web with Gradio and CrewAI – TPL 6213</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="site">
+  <nav class="sidebar" aria-label="Report sections">
+    <a class="brand" href="index.html">Python Web: Gradio + CrewAI<small>TPL 6213 Group Project</small></a>
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="background.html">1 Background</a></li>
+      <li><a href="names-bindings.html">2a Names &amp; Bindings</a></li>
+      <li><a href="expressions.html">2b Expressions &amp; Assignment</a></li>
+      <li><a href="control-structures.html">2c Control Structures</a></li>
+      <li><a href="subprograms.html">2d Subprograms</a></li>
+      <li><a href="sample-app.html" aria-current="page">3 Sample Application</a></li>
+      <li class="sub"><a href="#source">Source &amp; licence</a></li>
+      <li class="sub"><a href="#live-demo">Live demo</a></li>
+      <li class="sub"><a href="#coverage-map">Coverage map</a></li>
+      <li class="sub"><a href="#design">Design &amp; flowchart</a></li>
+      <li class="sub"><a href="#outputs">Outputs</a></li>
+      <li><a href="training.html">4 Training</a></li>
+      <li><a href="references.html">5 References</a></li>
+      <li><a href="declaration.html">Declaration</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>3 Sample Application</h1>
+    <p class="lead">CrewAI Gradio Support Agent: two AI agents that answer a customer-support question, built with Gradio and CrewAI.</p>
+
+    <h2 id="overview">3.1 What the app does</h2>
+    <p>The user types an OpenAI API key, a customer-support question and the URL of a documentation page into a Gradio web form. CrewAI then runs two agents, one after the other:</p>
+    <ol>
+      <li><strong>Senior Support Representative</strong> reads the web page with <code>ScrapeWebsiteTool</code> and drafts an answer.</li>
+      <li><strong>Support Quality Assurance Specialist</strong> reviews the draft and polishes it into the final answer.</li>
+    </ol>
+    <p>Each agent's progress is shown live in a chat window (<code>gr.Chatbot</code>). Behind the scenes the app uses a message queue, a background thread, a task callback and async generators to stream the messages to the page.</p>
+
+    <h2 id="source">3.2 Source and licence</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Name</th><td>CrewAI Gradio Support Agent</td></tr>
+          <tr><th>Author</th><td>Yuvraj Sharma (<code>ysharma</code> on Hugging Face)</td></tr>
+          <tr><th>Original Space</th><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent">huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent</a></td></tr>
+          <tr><th>Code</th><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent/tree/main">Files on Hugging Face</a> (<code>app.py</code>, <code>requirements.txt</code>, <code>README.md</code>)</td></tr>
+          <tr><th>Commit analysed</th><td><code>a850384c230afe2137f99cc0622b2508c3ed496b</code> (13 January 2025)</td></tr>
+          <tr><th>Licence</th><td>MIT (the <code>license: mit</code> field in the Space's <code>README.md</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>We did not change <code>app.py</code>. To run it on current package versions we only changed configuration (the Gradio version); see the deployment notes below.</p>
+
+    <h2 id="live-demo">3.3 Live demo (free hosting)</h2>
+    <p class="todo">Add the URL of the group's own Hugging Face Space here, plus a note that visitors need their own OpenAI API key.</p>
+    <h3>Deployment notes (configuration only)</h3>
+    <ul>
+      <li>The Space's README pins Gradio 5.12.0. With today's unpinned CrewAI and pydantic, Gradio 5.12.0 crashes when the page loads (<code>TypeError: argument of type 'bool' is not iterable</code>).</li>
+      <li>Fix: use Gradio 5.50.0 (set <code>sdk_version: 5.50.0</code> in the Space's README). <code>app.py</code> is unchanged.</li>
+    </ul>
+
+    <h2 id="coverage-map">3.4 Coverage map</h2>
+    <p>Every item the guidelines require is found in the sample app itself. Line numbers refer to <code>app.py</code> at commit <code>a850384</code>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Element</th><th>The sample code must show</th><th>Where in the source (<code>app.py</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="names-bindings.html">Names and Bindings</a></td>
+            <td>A variable with its scope, lifetime and binding time</td>
+            <td><code>support_crew</code> in <code>create_demo()</code>: bound at line 220, captured with <code>nonlocal</code> at line 258, rebound at line 270. Scope: local to <code>create_demo</code>, visible in the nested closure. Lifetime: the whole server process. Binding time: run time.</td>
+          </tr>
+          <tr>
+            <td><a href="expressions.html">Expressions and Assignment</a></td>
+            <td>One non-trivial expression, with precedence and any type conversion</td>
+            <td>Line 204: <code>thread.is_alive() or not self.message_queue.message_queue.empty()</code> (<code>not</code> before <code>or</code>, short-circuit). Line 138: <code>raw_output.split("## Final Answer:")[1].strip()</code>. Line 260: <code>history = history or []</code> (implicit truthiness conversion).</td>
+          </tr>
+          <tr>
+            <td><a href="control-structures.html">Control Structures</a></td>
+            <td>At least one selection, one loop and one error-handling block</td>
+            <td>Selection: <code>if not self.api_key:</code> (line 39). Loop: <code>while not self.message_queue.empty():</code> (lines 23–24). Error handling: <code>try/except</code> in <code>run_crew</code> (lines 191–199) and in <code>process_support</code> (lines 168–217).</td>
+          </tr>
+          <tr>
+            <td><a href="subprograms.html">Subprograms</a></td>
+            <td>At least one function with parameters and a return value, and how its parameters are passed</td>
+            <td><code>create_tasks(self, inquiry: str) -&gt; List[Task]</code> (lines 70–107). Parameter passing (call by sharing): in <code>process_input</code> (lines 257–289), <code>history.append(...)</code> changes the caller's list, but <code>history = history or []</code> only rebinds the local name.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="design">3.5 Design of multi-agent orchestration</h2>
+    <p class="todo">Add the flowchart (PNG exported from report/flowchart.md): UI input → validate key → create agents → create tasks → Crew (sequential) → agent 1 + scrape tool → task_callback → agent 2 → final answer streamed back to the chat window, including the error paths.</p>
+    <p class="todo">Describe each step of the flowchart in plain language.</p>
+
+    <h2 id="outputs">3.6 Output of each step</h2>
+
+    <figure>
+      <img src="img/01-api-key-screen.jpg" alt="The app's first screen, with a password box for the OpenAI API key">
+      <figcaption>Figure 1. First screen: the user types an OpenAI API key and presses Enter.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="img/02-input-form.jpg" alt="The input form with fields for the inquiry and the documentation URL">
+      <figcaption>Figure 2. After the key is entered, the chat window and the inquiry and documentation URL fields appear.</figcaption>
+    </figure>
+
+    <p class="todo">Add screenshots of a successful run: agent 1 working, agent 2 working, and the final answer (needs a valid OpenAI API key).</p>
+
+    <figure>
+      <img src="img/05-error-missing-key.jpg" alt="Chat window showing the message 'Please provide an OpenAI API key.'">
+      <figcaption>Figure 3. Error path: no API key. The app replies "Please provide an OpenAI API key." (lines 259–267).</figcaption>
+    </figure>
+
+    <figure>
+      <img src="img/06-error-invalid-key.jpg" alt="Chat window showing Process Started, the Senior Support Representative task, and an Error card with error code 401">
+      <figcaption>Figure 4. Error path: invalid API key. The first agent starts, then OpenAI rejects the key (error 401) and the error is shown in the chat.</figcaption>
+    </figure>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="subprograms.html">&larr; 2d Subprograms</a>
+      <a href="training.html">4 Training &rarr;</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2d Subprograms | Python Web with Gradio and CrewAI – TPL 6213</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="site">
+  <nav class="sidebar" aria-label="Report sections">
+    <a class="brand" href="index.html">Python Web: Gradio + CrewAI<small>TPL 6213 Group Project</small></a>
+    <ol>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="background.html">1 Background</a></li>
+      <li><a href="names-bindings.html">2a Names &amp; Bindings</a></li>
+      <li><a href="expressions.html">2b Expressions &amp; Assignment</a></li>
+      <li><a href="control-structures.html">2c Control Structures</a></li>
+      <li><a href="subprograms.html" aria-current="page">2d Subprograms</a></li>
+      <li><a href="sample-app.html">3 Sample Application</a></li>
+      <li><a href="training.html">4 Training</a></li>
+      <li><a href="references.html">5 References</a></li>
+      <li><a href="declaration.html">Declaration</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <h1>2d Subprograms</h1>
+    <p class="lead">Lecture 9. Owner: TODO (member name)</p>
+
+    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+
+    <h2 id="in-the-app">2d.1 In the sample app</h2>
+    <p>A method with a parameter and a return value. It takes <code>inquiry</code> and returns a list of two <code>Task</code> objects:</p>
+<pre><code>    def create_tasks(self, inquiry: str) -&gt; List[Task]:</code></pre>
+    <p class="code-source">app.py, line 70</p>
+<pre><code>        return [inquiry_resolution, quality_assurance_review]</code></pre>
+    <p class="code-source">app.py, line 107</p>
+
+    <p>Parameter passing: <code>process_input</code> receives the chat history list from Gradio:</p>
+<pre><code>        async def process_input(inquiry_text, website_url_text, history, api_key):
+            nonlocal support_crew
+            if not api_key:
+                history = history or []
+                history.append({</code></pre>
+    <p class="code-source">app.py, lines 257–261</p>
+
+    <h3>How parameters are passed</h3>
+    <p class="todo">Explain call by sharing (pass-by-object-reference): history.append / history.extend (lines 261, 273, 281) change the caller's list, but history = history or [] only rebinds the local name. Also mention the default parameter emoji="🤖" (line 111) and functions passed as values (task_callback at line 187, target=run_crew at line 201).</p>
+
+    <h2 id="alternatives">2d.2 Alternatives in Python</h2>
+    <p class="todo">Compare positional, keyword, default, *args and **kwargs parameters; regular functions vs generators vs async functions vs async generators. Short example of each and when to use it.</p>
+
+    <h2 id="evaluation">2d.3 Evaluation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <tbody>
+          <tr><td>Readability</td><td>TODO</td></tr>
+          <tr><td>Writability</td><td>TODO</td></tr>
+          <tr><td>Reliability</td><td>TODO</td></tr>
+          <tr><td>Cost</td><td>TODO</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="pitfall">2d.4 Pitfall</h2>
+    <p>The type hint on <code>process_support</code> (line 110) says <code>Generator</code>, but the function is an <code>async</code> generator. Python does not check type hints at run time, so the wrong hint is never reported.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+      <p class="todo">Add a runnable snippet from extras/pitfalls/ that shows the mutable default argument problem, with an explanation.</p>
+    </div>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="control-structures.html">&larr; 2c Control Structures</a>
+      <a href="sample-app.html">3 Sample Application &rarr;</a>
+    </nav>
+  </main>
+</div>
+</body>
+</html>
