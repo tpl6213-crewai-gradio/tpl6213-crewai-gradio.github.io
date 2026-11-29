@@ -3,72 +3,287 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home | Python Web with Gradio and CrewAI – TPL 6213</title>
+  <title>Home | Tuju – TPL 6213 Gradio and CrewAI</title>
+  <meta name="description" content="Tuju, a TPL 6213 group project at Multimedia University: how Python, Gradio and CrewAI build a multi-agent web application.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<div class="site">
-  <nav class="sidebar" aria-label="Report sections">
-    <a class="brand" href="index.html">Python Web: Gradio + CrewAI<small>TPL 6213 Group Project</small></a>
-    <ol>
-      <li><a href="index.html" aria-current="page">Home</a></li>
-      <li><a href="background.html">1 Background</a></li>
-      <li><a href="names-bindings.html">2a Names &amp; Bindings</a></li>
-      <li><a href="expressions.html">2b Expressions &amp; Assignment</a></li>
-      <li><a href="control-structures.html">2c Control Structures</a></li>
-      <li><a href="subprograms.html">2d Subprograms</a></li>
-      <li><a href="sample-app.html">3 Sample Application</a></li>
-      <li><a href="training.html">4 Training</a></li>
-      <li><a href="references.html">5 References</a></li>
-      <li><a href="declaration.html">Declaration</a></li>
-    </ol>
-  </nav>
+<body class="landing">
+<a class="skip-link" href="#content">Skip to content</a>
 
-  <main>
-    <h1>Python Web with Gradio and CrewAI</h1>
-    <p class="lead">A study of multi-agent orchestration in Python, using the sample application <em>CrewAI Gradio Support Agent</em>.</p>
+<!-- Icon set (Lucide-style, 24x24, stroke) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="i-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
+    <symbol id="i-filecheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  </defs>
+</svg>
 
-    <p>
-      TPL 6213 Programming Language Concepts, Multimedia University, Trimester 2630.
-      Language option 4: Python Web, Gradio (CrewAI).
-      Chosen system functionality: <strong>multi-agent orchestration</strong>, with the app hosted on a free server.
-    </p>
+<!-- Top navigation -->
+<header class="topnav">
+  <div class="container topnav-inner">
+    <a class="brand" href="index.html" aria-label="Tuju home">
+      <span class="brand-mark" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
+      <span class="brand-text"><span class="brand-name">Tuju</span><span class="brand-sub">TPL 6213 · Python Web</span></span>
+    </a>
+    <nav aria-label="Home page sections">
+      <ul class="topnav-links">
+        <li><a href="#research">Research</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#report">Report</a></li>
+        <li><a href="sample-app.html">Sample app</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-sm" href="background.html">Read the report</a>
+  </div>
+</header>
 
-    <p><a class="button" href="sample-app.html#live-demo">Open the live sample app</a></p>
+<main id="content">
 
-    <h2>Group members</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Name</th><th>Student ID</th><th>Sections owned</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Member 1</td><td>–</td><td>–</td></tr>
-          <tr><td>Member 2</td><td>–</td><td>–</td></tr>
-          <tr><td>Member 3</td><td>–</td><td>–</td></tr>
-          <tr><td>Member 4</td><td>–</td><td>–</td></tr>
-        </tbody>
-      </table>
+  <!-- Hero -->
+  <section class="l-hero" aria-labelledby="hero-title">
+    <canvas class="rain" data-ascii-rain data-density="0.75" data-fps="20" aria-hidden="true"></canvas>
+    <div class="container l-hero-grid">
+      <div class="l-hero-copy">
+        <p class="eyebrow"><span class="prompt" aria-hidden="true">&gt;_</span> TPL 6213 Programming Language Concepts · Multimedia University</p>
+        <h1 id="hero-title">Tuju<span class="caret" aria-hidden="true"></span></h1>
+        <p class="tagline">How Python builds a multi-agent web app with Gradio and CrewAI</p>
+        <p class="intro">We are a four-member group studying language option 4, Python Web with Gradio (CrewAI). We take one open-source app, explain the Python features inside it, and show how two AI agents work together to answer a support question.</p>
+        <div class="hero-actions">
+          <a class="btn" href="background.html">Start reading <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#research">What we study</a>
+        </div>
+        <ul class="chips" aria-label="Technologies">
+          <li>Python 3.11</li>
+          <li>Gradio 5.50</li>
+          <li>CrewAI 1.6</li>
+        </ul>
+      </div>
+
+      <!-- Illustration of the sample app's chat window -->
+      <figure class="mock" aria-label="Illustration: the sample app's chat window as the two agents work">
+        <div class="mock-bar" aria-hidden="true"><span></span><span></span><span></span><em>Support Process</em></div>
+        <ol class="mock-feed">
+          <li class="msg msg-user">
+            <span class="msg-icon"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
+            <div><strong>Question</strong>How do I add a tool to an agent?<small>Documentation: docs.crewai.com</small></div>
+          </li>
+          <li class="msg">
+            <span class="msg-icon"><svg aria-hidden="true"><use href="#i-bot"/></svg></span>
+            <div><strong>Senior Support Representative</strong>Analyze customer inquiry and provide comprehensive support</div>
+          </li>
+          <li class="msg">
+            <span class="msg-icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+            <div><strong>Output from Senior Support Representative</strong>Draft answer, built from the scraped page</div>
+          </li>
+          <li class="msg">
+            <span class="msg-icon"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+            <div><strong>Support Quality Assurance Specialist</strong>Review and improve the support representative's response</div>
+          </li>
+          <li class="msg msg-final">
+            <span class="msg-icon"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+            <div><strong>Final Response</strong>Final response is ready!</div>
+          </li>
+        </ol>
+        <figcaption>Illustration based on the app's own step labels (<code>app.py</code>, lines 128–181).</figcaption>
+      </figure>
     </div>
-    <p class="todo">Fill in member names, IDs and who owns which section.</p>
+  </section>
 
-    <h2>Report contents</h2>
-    <div class="cards">
-      <a class="card" href="background.html"><strong>1 Background</strong><span>History, category, uses, popularity, implementation and environments</span></a>
-      <a class="card" href="names-bindings.html"><strong>2a Names &amp; Bindings</strong><span>Scope, lifetime and binding time</span></a>
-      <a class="card" href="expressions.html"><strong>2b Expressions &amp; Assignment</strong><span>Precedence, evaluation order and type conversion</span></a>
-      <a class="card" href="control-structures.html"><strong>2c Control Structures</strong><span>Selection, loops and error handling</span></a>
-      <a class="card" href="subprograms.html"><strong>2d Subprograms</strong><span>Parameters, return values and parameter passing</span></a>
-      <a class="card" href="sample-app.html"><strong>3 Sample Application</strong><span>Source, coverage map, flowchart and outputs</span></a>
-      <a class="card" href="training.html"><strong>4 Training</strong><span>Slides, quiz, audience results and video</span></a>
-      <a class="card" href="references.html"><strong>5 References</strong><span>APA 7th edition</span></a>
-      <a class="card" href="declaration.html"><strong>Declaration</strong><span>Code origin and AI use</span></a>
+  <!-- Numbers strip -->
+  <section class="stats" aria-label="Project in numbers">
+    <div class="container stats-grid">
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">group members</span></div>
+      <div class="stat"><span class="stat-num">2</span><span class="stat-label">AI agents working in sequence</span></div>
+      <div class="stat"><span class="stat-num">309</span><span class="stat-label">lines of Python analysed</span></div>
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">language elements studied</span></div>
     </div>
+  </section>
 
-    <footer class="site-footer">
-      <p>This site is a student report. The sample application is by Yuvraj Sharma and is used under the MIT licence; see <a href="sample-app.html#source">Sample Application</a>.</p>
-    </footer>
-  </main>
-</div>
+  <!-- Research focus -->
+  <section id="research" class="l-section" aria-labelledby="research-title">
+    <div class="container">
+      <div class="section-head center">
+        <span class="kicker">Research focus</span>
+        <h2 id="research-title">What we study</h2>
+        <p>One language, one framework pair and one system feature, all seen through a single real application.</p>
+      </div>
+
+      <blockquote class="question">
+        <p>How do Python's names, expressions, control structures and subprograms let two AI agents work together and stream their progress to a web page?</p>
+      </blockquote>
+
+      <div class="pillars">
+        <div class="pillar">
+          <span class="pillar-num">01</span>
+          <span class="label">Language</span>
+          <h3>Python</h3>
+          <p>Four basic elements, each explained with real code from the app, compared with alternatives, evaluated, and shown with a pitfall.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">02</span>
+          <span class="label">Frameworks</span>
+          <h3>Gradio + CrewAI</h3>
+          <p>Gradio builds the web page and the live chat window. CrewAI defines the agents, their tasks and the order they run in.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-num">03</span>
+          <span class="label">System feature</span>
+          <h3>Multi-agent orchestration</h3>
+          <p>A crew of two agents runs in sequence and hands its draft from one agent to the next, hosted on a free server.</p>
+        </div>
+      </div>
+
+      <ol class="steps" aria-label="How the sample application works">
+        <li><span class="step-num">1</span><strong>User asks</strong><span>Types a question and a documentation URL</span></li>
+        <li><span class="step-num">2</span><strong>Agent 1 drafts</strong><span>The Support Representative reads the page and writes an answer</span></li>
+        <li><span class="step-num">3</span><strong>Agent 2 reviews</strong><span>The Quality Assurance Specialist checks and polishes it</span></li>
+        <li><span class="step-num">4</span><strong>Page updates live</strong><span>Each step streams into the chat window</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section id="team" class="l-section l-soft" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head center">
+        <span class="kicker">Our team</span>
+        <h2 id="team-title">The people behind Tuju</h2>
+        <p>Every member can explain every part of this report.</p>
+      </div>
+
+      <ul class="team" role="list">
+        <li class="member lead-member">
+          <span class="avatar" aria-hidden="true">CJ</span>
+          <span class="role">Coordinator</span>
+          <h3>Chee D. Jaan</h3>
+          <p class="sid"><span class="visually-hidden">Student ID </span>262UT242RD</p>
+        </li>
+        <li class="member">
+          <span class="avatar" aria-hidden="true">YK</span>
+          <span class="role">Member 1</span>
+          <h3>Lim Yong Kang</h3>
+          <p class="sid"><span class="visually-hidden">Student ID </span>253UT245NE</p>
+        </li>
+        <li class="member">
+          <span class="avatar" aria-hidden="true">YC</span>
+          <span class="role">Member 2</span>
+          <h3>Lim Yu Ci</h3>
+          <p class="sid"><span class="visually-hidden">Student ID </span>253UT245R1</p>
+        </li>
+        <li class="member">
+          <span class="avatar" aria-hidden="true">JN</span>
+          <span class="role">Member 3</span>
+          <h3>Joshua Ng Wei Qi</h3>
+          <p class="sid"><span class="visually-hidden">Student ID </span>241UT241MV</p>
+        </li>
+      </ul>
+      <p class="todo">Add which report sections each member covers (required for M1).</p>
+    </div>
+  </section>
+
+  <!-- Report contents -->
+  <section id="report" class="l-section" aria-labelledby="report-title">
+    <div class="container">
+      <div class="section-head center">
+        <span class="kicker">The report</span>
+        <h2 id="report-title">Read our research</h2>
+        <p>Each part is its own page. Together they are compiled into the PDF we submit.</p>
+      </div>
+
+      <div class="topics">
+        <a class="topic" href="background.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-book"/></svg></span>
+          <span><span class="num">Part 1</span><strong>Background</strong><span class="desc">History, language category, common uses, popularity and implementation method.</span></span>
+        </a>
+        <a class="topic" href="names-bindings.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-tag"/></svg></span>
+          <span><span class="num">Part 2a</span><strong>Names &amp; Bindings</strong><span class="desc">Scope, lifetime and binding time of variables in the app.</span></span>
+        </a>
+        <a class="topic" href="expressions.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-sigma"/></svg></span>
+          <span><span class="num">Part 2b</span><strong>Expressions &amp; Assignment</strong><span class="desc">Precedence, evaluation order and type conversion.</span></span>
+        </a>
+        <a class="topic" href="control-structures.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-branch"/></svg></span>
+          <span><span class="num">Part 2c</span><strong>Control Structures</strong><span class="desc">Selection, loops and error handling.</span></span>
+        </a>
+        <a class="topic" href="subprograms.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-braces"/></svg></span>
+          <span><span class="num">Part 2d</span><strong>Subprograms</strong><span class="desc">Parameters, return values and how arguments are passed.</span></span>
+        </a>
+        <a class="topic" href="sample-app.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-bot"/></svg></span>
+          <span><span class="num">Part 3</span><strong>Sample Application</strong><span class="desc">Source and licence, coverage map, flowcharts and outputs.</span></span>
+        </a>
+        <a class="topic" href="training.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-present"/></svg></span>
+          <span><span class="num">Part 4</span><strong>Training</strong><span class="desc">Slides, quiz, audience results and video.</span></span>
+        </a>
+        <a class="topic" href="references.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-library"/></svg></span>
+          <span><span class="num">Part 5</span><strong>References</strong><span class="desc">Every source, in APA 7th edition.</span></span>
+        </a>
+        <a class="topic" href="declaration.html">
+          <span class="topic-icon" aria-hidden="true"><svg><use href="#i-filecheck"/></svg></span>
+          <span><span class="num">Appendix</span><strong>Declaration</strong><span class="desc">Code origin and use of AI tools.</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing call to action -->
+  <section class="cta-band" aria-labelledby="cta-title">
+    <canvas class="rain rain-soft" data-ascii-rain data-density="0.5" data-fps="16" aria-hidden="true"></canvas>
+    <div class="container cta-inner">
+      <div>
+        <h2 id="cta-title">See the agents at work</h2>
+        <p>Follow one request from the web form, through both agents, to the final answer, with flowcharts and screenshots.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="sample-app.html#design">View the flowcharts <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="sample-app.html#source">Sample app source</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="l-footer">
+  <div class="container l-footer-inner">
+    <div>
+      <a class="brand brand-invert" href="index.html" aria-label="Tuju home">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
+        <span class="brand-text"><span class="brand-name">Tuju</span><span class="brand-sub">TPL 6213 · Multimedia University</span></span>
+      </a>
+      <p>This site is a student report. The sample application is by Yuvraj Sharma and is used under the MIT licence.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="background.html">Background</a></li>
+        <li><a href="names-bindings.html">Basic elements</a></li>
+        <li><a href="sample-app.html">Sample app</a></li>
+        <li><a href="training.html">Training</a></li>
+        <li><a href="references.html">References</a></li>
+        <li><a href="declaration.html">Declaration</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+<script src="js/ascii-rain.js" defer></script>
 </body>
 </html>
