@@ -36,30 +36,31 @@
 
   <main id="content">
     <h1>3 Sample Application</h1>
-    <p class="lead">CrewAI Gradio Support Agent: two AI agents that answer a customer-support question, built with Gradio and CrewAI.</p>
+    <p class="lead">CrewAI Multiagent Research Tool: two AI agents that research a topic on the web and write a report, built with Gradio and CrewAI.</p>
 
     <h2 id="overview">3.1 What the app does</h2>
-    <p>The user types an OpenAI API key, a customer-support question and the URL of a documentation page into a Gradio web form. CrewAI then runs two agents, one after the other:</p>
+    <p>The user chooses a model provider (OpenAI, Azure OpenAI or Groq), types the API key, loads the list of available models, picks one, and types a research topic into a Gradio web page. CrewAI then runs two agents, one after the other:</p>
     <ol>
-      <li><strong>Senior Support Representative</strong> reads the web page with <code>ScrapeWebsiteTool</code> and drafts an answer.</li>
-      <li><strong>Support Quality Assurance Specialist</strong> reviews the draft and polishes it into the final answer.</li>
+      <li><strong>Researcher</strong> searches the web with the <code>DuckDuckGoSearchResults</code> tool (with a Bing fallback), reads the most relevant pages with the <code>WebScrapper</code> tool, and writes a draft report with sources.</li>
+      <li><strong>Editor</strong> receives the draft as context and turns it into a polished final report with a source list.</li>
     </ol>
-    <p>Each agent's progress is shown live in a chat window (<code>gr.Chatbot</code>). Behind the scenes the app uses a message queue, a background thread, a task callback and async generators to stream the messages to the page.</p>
+    <p>While the agents work, the app copies CrewAI's console output into a <em>Verbose Output</em> box on the page. At the end it shows the report (Markdown), a <em>Statistics</em> panel (tokens and time per agent), and an <em>Export to Markdown</em> button that saves the report as <code>outputs/output.md</code>. Behind the scenes it uses a background thread, a redirected <code>sys.stdout</code> and a generator to stream the logs to the page.</p>
 
     <h2 id="source">3.2 Source and licence</h2>
     <div class="table-wrap">
       <table>
         <tbody>
-          <tr><th>Name</th><td>CrewAI Gradio Support Agent</td></tr>
-          <tr><th>Author</th><td>Yuvraj Sharma (<code>ysharma</code> on Hugging Face)</td></tr>
-          <tr><th>Original Space</th><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent">huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent</a></td></tr>
-          <tr><th>Code</th><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent/tree/main">Files on Hugging Face</a> (<code>app.py</code>, <code>requirements.txt</code>, <code>README.md</code>)</td></tr>
-          <tr><th>Commit analysed</th><td><code>a850384c230afe2137f99cc0622b2508c3ed496b</code> (13 January 2025)</td></tr>
-          <tr><th>Licence</th><td>MIT (the <code>license: mit</code> field in the Space's <code>README.md</code>)</td></tr>
+          <tr><th>Name</th><td>CrewAI Multiagent Research Tool</td></tr>
+          <tr><th>Author</th><td>dromerosm (<code>dromerosm</code> on Hugging Face)</td></tr>
+          <tr><th>Original Space</th><td><a href="https://huggingface.co/spaces/dromerosm/crewai-multiagent-research">huggingface.co/spaces/dromerosm/crewai-multiagent-research</a></td></tr>
+          <tr><th>Code</th><td><a href="https://huggingface.co/spaces/dromerosm/crewai-multiagent-research/tree/main">Files on Hugging Face</a> (<code>app.py</code>, <code>config.py</code>, <code>requirements.txt</code>, <code>README.md</code>)</td></tr>
+          <tr><th>Commit analysed</th><td><code>f8a78a9d97c357769bcda40b7601b2000b365b04</code> (26 February 2026)</td></tr>
+          <tr><th>Licence</th><td>CC BY-NC-ND 4.0 (the <code>license: cc-by-nc-nd-4.0</code> field in the Space's <code>README.md</code>)</td></tr>
+          <tr><th>Framework versions</th><td>Gradio 6.2.0 (<code>sdk_version</code> in the README); <code>crewai[tools]</code> unpinned in <code>requirements.txt</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p>We did not change <code>app.py</code>. To run it on current package versions we only changed configuration (the Gradio version); see the deployment notes below.</p>
+    <p>We did not change any file of the app. The licence allows sharing the app unchanged, for non-commercial use, with credit to the author; it does not allow sharing adapted versions.</p>
 
     <h3 id="candidates">Why we chose this app: three planned sources</h3>
     <p>We compared three open-source apps that use Gradio and CrewAI for multi-agent orchestration. All links were re-checked on 30 November 2026.</p>
@@ -69,30 +70,29 @@
           <tr><th>#</th><th>App and author</th><th>Licence</th><th>Framework</th><th>Agents</th><th>Hosting</th><th>Decision</th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td><a href="https://huggingface.co/spaces/dromerosm/crewai-multiagent-research">CrewAI Multiagent Research Tool</a> by dromerosm (dromerosm, 2026)</td><td>CC BY-NC-ND 4.0</td><td>Gradio 6.2.0 + CrewAI</td><td>Researcher searches the web, then Editor writes a report (sequential)</td><td>Hugging Face Space</td><td>Alternative</td></tr>
-          <tr><td>2</td><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent">CrewAI Gradio Support Agent</a> by Yuvraj Sharma (Sharma, 2025)</td><td>MIT</td><td>Gradio 5.12.0 (run on 5.50.0) + CrewAI</td><td>Support Representative scrapes a documentation page and drafts an answer, then a QA Specialist reviews it (sequential)</td><td>Hugging Face Space</td><td><strong>Chosen</strong></td></tr>
+          <tr><td>1</td><td><a href="https://huggingface.co/spaces/dromerosm/crewai-multiagent-research">CrewAI Multiagent Research Tool</a> by dromerosm (dromerosm, 2026)</td><td>CC BY-NC-ND 4.0</td><td>Gradio 6.2.0 + CrewAI</td><td>Researcher searches the web, then Editor writes a report (sequential)</td><td>Hugging Face Space</td><td><strong>Chosen</strong></td></tr>
+          <tr><td>2</td><td><a href="https://huggingface.co/spaces/ysharma/CrewAI-Gradio-Support-Agent">CrewAI Gradio Support Agent</a> by Yuvraj Sharma (Sharma, 2025)</td><td>MIT</td><td>Gradio 5.12.0 + CrewAI</td><td>Support Representative scrapes a documentation page and drafts an answer, then a QA Specialist reviews it (sequential)</td><td>Hugging Face Space</td><td>Alternative</td></tr>
           <tr><td>3</td><td><a href="https://github.com/EloiRamos/deploy-agentic-rag">deploy-agentic-rag</a> by EloiRamos (EloiRamos, 2025)</td><td>MIT</td><td>Gradio 5.49+ + CrewAI + LitServe</td><td>Researcher searches the web with SerperDev, then Writer writes the answer (sequential)</td><td>Local only: needs Ollama with the Qwen 3 4B model</td><td>Alternative</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Reasons for choosing #2:</p>
+    <p>Reasons for choosing #1:</p>
     <ul>
-      <li><strong>Licence:</strong> MIT lets us copy, run, host and quote the app as long as we keep the copyright notice. #1's CC BY-NC-ND licence does not allow sharing adapted versions, and we had to change the Gradio version to run the app.</li>
-      <li><strong>Free hosting:</strong> #2 is already a Hugging Face Space and can be duplicated onto free CPU hardware. #3 runs a local model through Ollama, which a free CPU Space cannot run in practice, and it also needs a SerperDev API key.</li>
-      <li><strong>Fit for analysis and training:</strong> #2 is one 309-line file in which all four basic elements can be found. #1 is 1,425 lines in one file, too long to explain in a 15-minute training.</li>
-      <li><strong>Visible orchestration:</strong> #2 streams each agent's progress into the chat window, so the audience can watch the first agent hand over to the second.</li>
+      <li><strong>Up to date and running:</strong> the Space was updated in February 2026, uses Gradio 6.2.0 and was running when we checked it. #2 pins Gradio 5.12.0, which crashes with current CrewAI unless the version is changed.</li>
+      <li><strong>Richer orchestration:</strong> the Researcher decides by itself when to call two tools (web search and page reading), and the Editor receives its draft through <code>context=[research_task]</code>. Each agent has its own model settings (a base and an advanced LLM).</li>
+      <li><strong>Free hosting:</strong> it is already a Hugging Face Space on free CPU hardware. #3 needs a local model through Ollama and a SerperDev API key.</li>
+      <li><strong>Choice of provider:</strong> visitors can use OpenAI, Azure OpenAI or Groq keys.</li>
+      <li><strong>Licence:</strong> CC BY-NC-ND 4.0 lets us run and share the app unchanged for a non-commercial course project, with credit. Because no adapted version is allowed, we must deploy it exactly as published.</li>
     </ul>
+    <p class="todo">Confirm these reasons as a group. The app is long (1,425 lines in one file), so decide which parts the 15-minute training will focus on.</p>
 
     <h2 id="live-demo">3.3 Live demo (free hosting)</h2>
-    <p class="todo">Add the URL of the group's own Hugging Face Space here, plus a note that visitors need their own OpenAI API key.</p>
-    <h3>Deployment notes (configuration only)</h3>
-    <ul>
-      <li>The Space's README pins Gradio 5.12.0. With today's unpinned CrewAI and pydantic, Gradio 5.12.0 crashes when the page loads (<code>TypeError: argument of type 'bool' is not iterable</code>).</li>
-      <li>Fix: use Gradio 5.50.0 (set <code>sdk_version: 5.50.0</code> in the Space's README). <code>app.py</code> is unchanged.</li>
-    </ul>
+    <p class="todo">Add the URL of the group's own Hugging Face Space here, plus a note that visitors need their own OpenAI, Azure OpenAI or Groq API key.</p>
+    <h3>Deployment notes</h3>
+    <p class="todo">Record whether a duplicate of the Space builds and runs unchanged (Gradio 6.2.0 from the README, unpinned crewai[tools]). Because of the ND licence, do not change app.py; if a configuration change is needed, ask the author or the lecturer first and record the answer here.</p>
 
     <h2 id="coverage-map">3.4 Coverage map</h2>
-    <p>Every item the guidelines require is found in the sample app itself. Line numbers refer to <code>app.py</code> at commit <code>a850384</code>.</p>
+    <p>Every item the guidelines require is found in the sample app itself. Line numbers refer to <code>app.py</code> at commit <code>f8a78a9</code>.</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -102,91 +102,64 @@
           <tr>
             <td><a href="names-bindings.html">Names and Bindings</a></td>
             <td>A variable with its scope, lifetime and binding time</td>
-            <td><code>support_crew</code> in <code>create_demo()</code>: bound at line 220, captured with <code>nonlocal</code> at line 258, rebound at line 270. Scope: local to <code>create_demo</code>, visible in the nested closure. Lifetime: the whole server process. Binding time: run time.</td>
+            <td><code>TOKENS_SUMMARIZATION</code>, <code>MODEL_CHOICE</code> and the two <code>RETRIEVAL_CONTEXT</code> counters: bound at module level (lines 75–78), declared <code>global</code> and rebound in <code>kickoff_crew()</code> (lines 798–805) and updated in <code>web_scrapper()</code> (lines 582, 657, 683). Scope: the whole module. Lifetime: the whole server process. Binding time: module load, then run time. Contrast: the closure variable <code>result_container</code> (lines 728, 735).</td>
           </tr>
           <tr>
             <td><a href="expressions.html">Expressions and Assignment</a></td>
             <td>One non-trivial expression, with precedence and any type conversion</td>
-            <td>Line 204: <code>thread.is_alive() or not self.message_queue.message_queue.empty()</code> (<code>not</code> before <code>or</code>, short-circuit). Line 138: <code>raw_output.split("## Final Answer:")[1].strip()</code>. Line 260: <code>history = history or []</code> (implicit truthiness conversion).</td>
+            <td>Line 501: <code>padded = encoded + ("=" * (-len(encoded) % 4))</code> (unary minus, <code>%</code>, <code>*</code>, <code>+</code>). Lines 935 and 950: conditional expressions. Line 1016: <code>total_tokens / 1_000</code> (int to float). Line 1040: <code>str(result)</code> (explicit conversion).</td>
           </tr>
           <tr>
             <td><a href="control-structures.html">Control Structures</a></td>
             <td>At least one selection, one loop and one error-handling block</td>
-            <td>Selection: <code>if not self.api_key:</code> (line 39). Loop: <code>while not self.message_queue.empty():</code> (lines 23–24). Error handling: <code>try/except</code> in <code>run_crew</code> (lines 191–199) and in <code>process_support</code> (lines 168–217).</td>
+            <td>Selection: <code>if/elif</code> on the provider (lines 1165–1170, 616–652). Loops: <code>for</code> with <code>continue</code> and early <code>return</code> (lines 546–573), polling <code>while</code> loop (lines 765–772). Error handling: <code>try/except</code> around the DuckDuckGo search (lines 548–559), <code>try/finally</code> in <code>run_kickoff()</code> (lines 734–750), <code>try/except</code> in <code>kickoff_crew()</code> (lines 797, 1043–1045).</td>
           </tr>
           <tr>
             <td><a href="subprograms.html">Subprograms</a></td>
             <td>At least one function with parameters and a return value, and how its parameters are passed</td>
-            <td><code>create_tasks(self, inquiry: str) -&gt; List[Task]</code> (lines 70–107). Parameter passing (call by sharing): in <code>process_input</code> (lines 257–289), <code>history.append(...)</code> changes the caller's list, but <code>history = history or []</code> only rebinds the local name.</td>
+            <td><code>trim_text_to_token_budget(text: str, max_tokens: int) -&gt; str</code> (lines 166–173). Keyword arguments (lines 735–744), default values (lines 212, 507), a tuple return (line 1042), functions as values (lines 752, 1356), the <code>@tool</code> decorator (lines 484, 575), a generator (lines 710–781). Parameter passing: call by sharing.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <h2 id="design">3.5 Design of multi-agent orchestration</h2>
-    <p>The design is shown in two flowcharts. Figure 1 follows one request from the user's input to the chat window, including the error paths. Figure 2 zooms in on the multi-agent part: how the two CrewAI agents run in a background thread while the main thread streams their progress to the page. Line numbers (L) refer to <code>app.py</code> at commit <code>a850384</code>.</p>
-    <p><strong>Legend:</strong> blue parallelograms are user input or screen output, diamonds are decisions, red boxes are error paths, the yellow cylinder is the shared message queue, and dotted arrows are messages passed through the queue or rare paths.</p>
+    <p>The design is shown in two flowcharts. Figure 1 follows one request from choosing a provider to the final report, including the error paths. Figure 2 zooms in on the multi-agent part: how the two CrewAI agents run in a background thread while the main thread streams their logs to the page. Line numbers (L) refer to <code>app.py</code> at commit <code>f8a78a9</code>.</p>
 
-    <figure>
-      <img src="img/flowchart-1-overview.png" alt="Flowchart from server start, API key entry and question input, through the key check and SupportCrew creation, to agent set-up, streaming, and the error paths, ending with the chat window being redrawn">
-      <figcaption>Figure 1. Overview: from user input to the chat window.</figcaption>
-    </figure>
+    <p class="todo">Figure 1 (overview) is not drawn yet for this app. Redraw it from the steps below and save it as img/flowchart-1-overview.png.</p>
 
     <h3>Steps in Figure 1</h3>
     <ol>
-      <li><strong>Server starts</strong> (L306–309). <code>create_demo()</code> builds the page once and sets <code>support_crew = None</code> (L220).</li>
-      <li><strong>Enter the API key</strong> (L300). Pressing Enter runs <code>show_interface()</code> (L291–298), which hides the key box and shows the chat window, the inquiry and URL boxes, and the button. It does not check the key.</li>
-      <li><strong>Ask a question</strong> (L301–302). Clicking <em>Get Support</em> or pressing Enter calls <code>process_input</code> with the question, the URL, the chat history and the key.</li>
-      <li><strong>Check the key</strong> (L259–267). If the key is empty, the app shows "Please provide an OpenAI API key." and stops.</li>
-      <li><strong>Create the crew object once</strong> (L258, L269–270). Through <code>nonlocal</code>, <code>process_input</code> changes the variable that belongs to <code>create_demo()</code>. A <code>SupportCrew</code> is created only on the first request since the server started, so a key typed later is ignored.</li>
-      <li><strong>Echo the question</strong> (L272–277) so it appears in the chat at once.</li>
-      <li><strong>Set up the agents</strong> (L169, L38–67). The key goes into the <code>OPENAI_API_KEY</code> environment variable, a <code>ScrapeWebsiteTool</code> is created for the URL, and the two agents are created with a role, a goal and a backstory. If this fails, an error card is shown instead (L211–217).</li>
-      <li><strong>Run and stream</strong> (Figure 2). Each batch of new messages is added to the history and yielded (L280–282), so Gradio redraws the chat window while the agents are still working.</li>
+      <li><strong>Server starts</strong> (L1393–1425). The page is built once inside <code>with gr.Blocks() as demo:</code> (L1078–1154), a queue is enabled (L1376) and <code>launch_app()</code> starts the server (L1379–1386).</li>
+      <li><strong>Choose a provider</strong> (L1085–1090). Changing the radio button runs <code>update_provider_inputs()</code> (L1159–1181), which shows only that provider's key boxes and clears the model list, and <code>invalidate_model_selection()</code> (L1183–1215), which enables <em>Load Available Models</em> once the keys are filled in.</li>
+      <li><strong>Load models</strong> (L1335–1346). <code>load_available_models()</code> (L1221–1285) checks the key format (<code>sk-</code> for OpenAI, <code>gsk_</code> for Groq) and asks the provider for its models. OpenAI models are limited to <code>OPENAI_ALLOWED_MODELS</code> (L81, L96–101). On success the first model is selected and <em>Start Research</em> is enabled; on failure a message is shown instead.</li>
+      <li><strong>Pick a model</strong> (L1348–1352). <code>toggle_submit_from_model()</code> (L1217–1219) keeps <em>Start Research</em> enabled only while a model is selected.</li>
+      <li><strong>Enter a topic and start</strong> (L1129–1134, L1355–1368). Clicking <em>Start Research</em> calls the generator <code>capture_verbose_output()</code> with the topic, provider, model and keys.</li>
+      <li><strong>Checks and set-up</strong> (L797–920). <code>kickoff_crew()</code> resets the global counters, returns an error if the topic or model is empty or a key is missing or badly formatted, and creates a <em>base</em> and an <em>advanced</em> <code>LLM</code> object for the chosen provider.</li>
+      <li><strong>Run the crew</strong> (Figure 2).</li>
+      <li><strong>Show the results</strong> (L1019–1042, L777–781). The report goes to the Markdown output, the logs to <em>Verbose Output</em>, and the token and time figures to <em>Statistics</em>. Any exception in the run is caught and shown as an error message (L1043–1045).</li>
+      <li><strong>Export</strong> (L1370–1374, L200–209). <em>Export to Markdown</em> writes the report to <code>outputs/output.md</code> and offers it for download.</li>
     </ol>
 
-    <figure>
-      <img src="img/flowchart-2-orchestration.png" alt="Flowchart of the crew: a background thread runs task 1 (support agent with the scrape tool) then task 2 (QA agent), putting messages on a queue after each task; the main thread polls the queue every 0.1 seconds and yields new messages to the chat window">
-      <figcaption>Figure 2. Multi-agent orchestration and live streaming.</figcaption>
-    </figure>
+    <p class="todo">Figure 2 (orchestration) is not drawn yet for this app. Redraw it from the steps below and save it as img/flowchart-2-orchestration.png.</p>
 
     <h3>Steps in Figure 2</h3>
     <ol>
-      <li><strong>Announce the start</strong> (L172–181). A "Process Started" card is yielded straight away, then the first agent's name and task are put on the queue.</li>
-      <li><strong>Build the crew</strong> (L183–188). <code>create_tasks()</code> (L70–107) returns two tasks: answer the inquiry (support agent, may use the scrape tool) and review the answer (QA agent). No <code>process</code> argument is given, so CrewAI uses its default, the sequential process: tasks run in list order, and the output of task 1 becomes context for task 2 (CrewAI, n.d.).</li>
-      <li><strong>Start a worker thread</strong> (L190–202). <code>crew.kickoff()</code> can take a minute or more, so it runs in a separate thread to keep the page responsive.</li>
-      <li><strong>Agent 1 works.</strong> The Senior Support Representative reads the documentation page with <code>ScrapeWebsiteTool</code> and drafts an answer.</li>
-      <li><strong>Callback after task 1</strong> (L133–140, L160–166, L125–131). CrewAI calls <code>task_callback</code> after each task. It keeps the text after <code>## Final Answer:</code>, queues the draft, and <code>setup_next_agent()</code> switches <code>current_agent</code> to the QA specialist and queues its name and task.</li>
-      <li><strong>Agent 2 works.</strong> The Support Quality Assurance Specialist reviews and polishes the draft.</li>
-      <li><strong>Callback after task 2</strong> (L142–159). Because <code>current_agent</code> is now the QA specialist, the callback queues a "Final Response" card and the answer, with extra blank lines so that the Markdown renders cleanly.</li>
-      <li><strong>Errors in the worker</strong> (L193–199). Any exception, such as OpenAI rejecting an invalid key (HTTP 401), is caught inside the thread and put on the queue as an error card.</li>
-      <li><strong>Queue and polling loop</strong> (L12–25, L204–209). The worker thread only puts messages on a thread-safe <code>queue.Queue</code>; the main thread only takes them off. The main thread loops while the thread is alive or the queue still has messages, yields any new messages, and waits 0.1 s with <code>await asyncio.sleep(0.1)</code>. When the thread has ended and the queue is empty, the loop ends.</li>
+      <li><strong>Capture the console</strong> (L724–726). <code>sys.stdout</code> is pointed at a <code>StringIO</code> buffer, so everything CrewAI prints with <code>verbose=True</code> can be shown on the page.</li>
+      <li><strong>Start a worker thread</strong> (L728–753). <code>run_kickoff()</code> creates its own asyncio event loop and calls <code>kickoff_crew()</code>; the result is stored in <code>result_container</code>. The run can take minutes, so it runs in a separate thread to keep the page responsive.</li>
+      <li><strong>Define the agents</strong> (L923–952). The <em>Researcher</em> gets the two tools, the base LLM and at most 8 iterations; the <em>Editor</em> gets no tools, the advanced LLM and at most 5 iterations. On Groq both are rate-limited (<code>max_rpm</code>).</li>
+      <li><strong>Define the tasks</strong> (L955–989). <code>research_task</code> tells the Researcher to search, read at most the 3 most relevant URLs and write a draft with sources. <code>edit_task</code> is given <code>context=[research_task]</code>, so the Editor receives the draft.</li>
+      <li><strong>Build and start the crew</strong> (L992–1000). <code>Crew(agents=[researcher, editor], tasks=[research_task, edit_task], process=Process.sequential)</code>, then <code>crew.kickoff(inputs={'topic': topic})</code>. In the sequential process the tasks run in list order (CrewAI, n.d.).</li>
+      <li><strong>Agent 1: Researcher.</strong> It calls <code>DuckDuckGoSearchResults</code> (L484–573), which tries three search phrases, falls back to Bing when DuckDuckGo returns nothing, and returns up to 5 unique links. It then calls <code>WebScrapper</code> (L575–707), which downloads the page or PDF with <code>fetch_content()</code> (L394–481), asks a separate LLM call for a summary on the topic, and trims the summary to the remaining retrieval budget.</li>
+      <li><strong>Agent 2: Editor.</strong> It reorganises and expands the draft into the final report with a source list.</li>
+      <li><strong>Polling loop</strong> (L765–772). While the worker thread is alive, the main thread reads the buffer every 0.1 s and, when there is new text, removes colour codes and yields it to the <em>Verbose Output</em> box.</li>
+      <li><strong>Finish</strong> (L775–781, L1004–1037). The main thread joins the worker, restores <code>sys.stdout</code>, and yields the report and the statistics (tokens for the agents and for summarising, and the time each agent took).</li>
     </ol>
 
-    <p><strong>Why this is multi-agent orchestration:</strong> two agents with different roles (draft, then quality check) are coordinated by a <code>Crew</code> rather than called directly; the crew decides the order, passes the first agent's output to the second, and reports progress through a callback. Only the first agent is given a tool, and it decides by itself when to use it.</p>
+    <p><strong>Why this is multi-agent orchestration:</strong> two agents with different roles (research, then editing) are coordinated by a <code>Crew</code> rather than called directly; the crew decides the order and passes the Researcher's output to the Editor as context. Only the Researcher is given tools, and it decides by itself when and how often to use them.</p>
 
     <h2 id="outputs">3.6 Output of each step</h2>
-
-    <figure>
-      <img src="img/01-api-key-screen.jpg" alt="The app's first screen, with a password box for the OpenAI API key">
-      <figcaption>Figure 3. First screen: the user types an OpenAI API key and presses Enter.</figcaption>
-    </figure>
-
-    <figure>
-      <img src="img/02-input-form.jpg" alt="The input form with fields for the inquiry and the documentation URL">
-      <figcaption>Figure 4. After the key is entered, the chat window and the inquiry and documentation URL fields appear.</figcaption>
-    </figure>
-
-    <p class="todo">Add screenshots of a successful run: agent 1 working, agent 2 working, and the final answer (needs a valid OpenAI API key).</p>
-
-    <figure>
-      <img src="img/05-error-missing-key.jpg" alt="Chat window showing the message 'Please provide an OpenAI API key.'">
-      <figcaption>Figure 5. Error path: no API key. The app replies "Please provide an OpenAI API key." (lines 259–267).</figcaption>
-    </figure>
-
-    <figure>
-      <img src="img/06-error-invalid-key.jpg" alt="Chat window showing Process Started, the Senior Support Representative task, and an Error card with error code 401">
-      <figcaption>Figure 6. Error path: invalid API key. The first agent starts, then OpenAI rejects the key (error 401) and the error is shown in the chat.</figcaption>
-    </figure>
+    <p class="todo">Add new screenshots of this app (the screenshots of the previous app were removed from this page): (1) provider choice and API key box, (2) models loaded and topic entered, (3) Verbose Output while the Researcher is working, (4) the final report with the Statistics panel, (5) the exported output.md, and error paths such as an empty topic, a key with the wrong format, and an invalid key.</p>
 
     <nav class="pager" aria-label="Page navigation">
       <a href="subprograms.html">&larr; 2d Subprograms</a>

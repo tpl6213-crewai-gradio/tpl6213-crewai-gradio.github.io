@@ -29,48 +29,512 @@
   </nav>
 
   <main id="content">
-    <h1>2b Expressions and Assignment</h1>
-    <p class="lead">Lecture 7. Owner: TODO (member name)</p>
+    <h1>2b Expressions and Assignment Statements</h1>
+    <p class="lead">Lecture 7, applied to Python and to the sample app. Owner: TODO (member name)</p>
 
-    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+    <p class="note">The topics and their order follow Lecture 7 <span class="cite">(FIST, n.d.-b)</span>. The explanations come from the official Python 3.11 documentation <strong>(PSF, n.d.-x, §…)</strong> and, for general programming-language terms that the Python documentation does not define, Wikipedia. <strong>app.py, line N</strong> is the sample app (CrewAI Multiagent Research Tool) at commit <code>f8a78a9</code>. Full entries are on the <a href="references.html">References</a> page. Code marked <strong>Extra</strong> was written by us to show a point and was run with Python 3.13.</p>
 
-    <h2 id="in-the-app">2b.1 In the sample app</h2>
-    <p>A Boolean expression that mixes <code>or</code> and <code>not</code>:</p>
-<pre><code>            while thread.is_alive() or not self.message_queue.message_queue.empty():</code></pre>
-    <p class="code-source">app.py, line 204</p>
+    <p>Contents: <a href="#arithmetic">2b.1 Arithmetic expressions</a> · <a href="#overloading">2b.2 Overloaded operators</a> · <a href="#conversions">2b.3 Type conversions and errors</a> · <a href="#relational">2b.4 Relational and Boolean expressions</a> · <a href="#short-circuit">2b.5 Short-circuit evaluation</a> · <a href="#assignment">2b.6 Assignment statements</a> · <a href="#mixed-mode">2b.7 Mixed-mode assignment</a> · <a href="#in-the-app">2b.8 Summary for the sample app</a> · <a href="#alternatives">2b.9 Alternatives</a> · <a href="#evaluation">2b.10 Evaluation</a> · <a href="#pitfall">2b.11 Pitfall</a></p>
 
-    <p>Method call, subscript and method call in one expression:</p>
-<pre><code>                content = raw_output.split("## Final Answer:")[1].strip()</code></pre>
-    <p class="code-source">app.py, line 138</p>
-
-    <p>An assignment whose value comes from <code>or</code>:</p>
-<pre><code>                history = history or []</code></pre>
-    <p class="code-source">app.py, line 260</p>
-
-    <h3>Precedence, evaluation order and type conversion</h3>
-    <p class="todo">Explain that not binds tighter than or (A or (not B)), short-circuit evaluation, left-to-right evaluation of the chained call, and that or returns an operand rather than a bool (implicit truthiness of None and []). Mention the explicit conversion str(e) (lines 194, 197).</p>
-
-    <h2 id="alternatives">2b.2 Alternatives in Python</h2>
-    <p class="todo">Compare, for example: x or default vs a conditional expression vs an explicit if; str.split vs str.partition; plain assignment vs augmented assignment vs the walrus operator :=. Short example of each and when to use it.</p>
-
-    <h2 id="evaluation">2b.3 Evaluation</h2>
+    <!-- ===================================================== -->
+    <h2 id="arithmetic">2b.1 Arithmetic expressions</h2>
+    <h3>Design issues and Python's answers</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <thead><tr><th>Design issue</th><th>Python's answer</th></tr></thead>
         <tbody>
-          <tr><td>Readability</td><td>TODO</td></tr>
-          <tr><td>Writability</td><td>TODO</td></tr>
-          <tr><td>Reliability</td><td>TODO</td></tr>
-          <tr><td>Cost</td><td>TODO</td></tr>
+          <tr><td>Operator precedence</td><td>Fixed by a precedence table, from <code>(...)</code> and calls at the top down to <code>:=</code> at the bottom <span class="cite">(PSF, n.d.-i, §6.17)</span>.</td></tr>
+          <tr><td>Operator associativity</td><td>Operators of the same level group left to right, except exponentiation and conditional expressions, which group right to left <span class="cite">(PSF, n.d.-i, §6.17)</span>.</td></tr>
+          <tr><td>Operand evaluation order</td><td>Defined: "Python evaluates expressions from left to right" <span class="cite">(PSF, n.d.-i, §6.16)</span>.</td></tr>
+          <tr><td>Operand side effects</td><td>Allowed: a function called inside an expression may change global variables or mutable arguments (see below).</td></tr>
+          <tr><td>Operator overloading</td><td>Built in for some types, and user-defined through special methods (<a href="#overloading">2b.2</a>).</td></tr>
+          <tr><td>Type mixing</td><td>Mixed numeric operands are converted to a common type; other mixes raise <code>TypeError</code> (<a href="#conversions">2b.3</a>).</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2 id="pitfall">2b.4 Pitfall</h2>
+    <h3>Operator precedence</h3>
+    <p>The arithmetic part of Python's table, from highest to lowest <span class="cite">(PSF, n.d.-i, §6.17)</span>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>Operators</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Highest</td><td><code>(...)</code>, <code>x[i]</code>, <code>x(...)</code>, <code>x.attr</code></td><td>Parenthesized expression, subscription, call, attribute reference</td></tr>
+          <tr><td>2</td><td><code>**</code></td><td>Exponentiation</td></tr>
+          <tr><td>3</td><td><code>+x</code>, <code>-x</code>, <code>~x</code></td><td>Unary plus, minus, bitwise NOT</td></tr>
+          <tr><td>4</td><td><code>*</code>, <code>@</code>, <code>/</code>, <code>//</code>, <code>%</code></td><td>Multiplicative</td></tr>
+          <tr><td>Lowest (arithmetic)</td><td><code>+</code>, <code>-</code></td><td>Additive</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>One difference from many languages: <code>**</code> "binds more tightly than unary operators on its left", so <code>-1**2</code> is <code>-1</code> <span class="cite">(PSF, n.d.-i, §6.5)</span>.</p>
+
+    <h3>Operator associativity</h3>
+    <p>Associativity decides how operators of the same precedence are grouped when there are no parentheses <span class="cite">("Operator associativity," n.d.)</span>. In Python, <code>a - b + c - d</code> groups as <code>((a - b) + c) - d</code>, while <code>**</code> groups from right to left <span class="cite">(PSF, n.d.-i, §6.17)</span>. Parentheses override both rules, because a parenthesized expression is at the top of the table <span class="cite">(PSF, n.d.-i, §6.17)</span>.</p>
     <div class="extra">
       <span class="label">Extra (not from sample app)</span>
-      <p class="todo">Add a runnable snippet from extras/pitfalls/, e.g. IndexError from split(...)[1] when the marker is missing, or an and/or precedence surprise, with an explanation.</p>
+<pre><code>print(-2 ** 2, (-2) ** 2, 2 ** 3 ** 2)
+print(10 - 4 - 3, 10 - (4 - 3))
+print(-7 % 4, -(7 % 4))</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>-4 4 512
+3 9
+1 -3</code></pre>
     </div>
+    <p>The last line also shows that Python's <code>%</code> "always yields a result with the same sign as its second operand (or zero)" <span class="cite">(PSF, n.d.-i, §6.7)</span>; the FAQ explains that this keeps <code>i == (i // j) * j + (i % j)</code> true with floor division <span class="cite">(PSF, n.d.-h, "Why does -22 // 10 return -3?")</span>.</p>
+    <h3>In the sample app</h3>
+    <p>Line 501 adds <code>=</code> characters so that the length of the Base64 text becomes a multiple of 4. Step by step: the call <code>len(encoded)</code> binds tightest; unary minus is applied next; then <code>%</code>; the inner parentheses make this whole result the right operand of <code>*</code>; <code>"=" * n</code> repeats the string; and <code>+</code> joins the two strings <span class="cite">(PSF, n.d.-i, §6.7, §6.17)</span>. For a 26-character string, <code>-26 % 4</code> is <code>2</code>, so two <code>=</code> are added.</p>
+<pre><code>            if encoded.startswith("a1"):
+                encoded = encoded[2:]
+            padded = encoded + ("=" * (-len(encoded) % 4))
+            decoded = base64.urlsafe_b64decode(padded.encode()).decode("utf-8", errors="ignore")</code></pre>
+    <p class="code-source">app.py, lines 499–502</p>
+    <p>Line 183 nests calls: the innermost operands are evaluated first, because a call must have its arguments before it runs <span class="cite">(PSF, n.d.-i, §6.16)</span>. <code>limits["advanced"] * 3</code> is computed, then <code>min()</code>, then <code>max()</code>, which keeps the budget between 3,500 and 14,000:</p>
+<pre><code>    return max(3500, min(14000, limits["advanced"] * 3))</code></pre>
+    <p class="code-source">app.py, line 183</p>
+
+    <h3>Conditional expressions</h3>
+    <p>Python's form of the ternary operator is <code>x if C else y</code>. It "first evaluates the condition, C rather than x"; if C is true, x is evaluated and returned, otherwise y. It has "the lowest priority of all Python operations" <span class="cite">(PSF, n.d.-i, §6.13)</span>. The FAQ gives it as the equivalent of C's <code>?:</code> <span class="cite">(PSF, n.d.-h, "Is there an equivalent of C's "?:" ternary operator?")</span>.</p>
+    <p>In the sample app, conditional expressions choose a rate limit for each agent and a default snippet:</p>
+<pre><code>            max_rpm=5 if provider_choice == "groq" else 120,
+    ...
+            max_rpm=10 if provider_choice == "groq" else 120,</code></pre>
+    <p class="code-source">app.py, lines 935, 950</p>
+<pre><code>                snippet = snippet_tag.get_text(" ", strip=True) if snippet_tag else ""</code></pre>
+    <p class="code-source">app.py, line 527</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>count, total = 0, 10
+average = 0 if count == 0 else total / count
+print(average)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>0</code></pre>
+    </div>
+
+    <h3>Operand evaluation order and functional side effects</h3>
+    <p>An expression has a side effect if it has an observable effect other than returning a value, for example modifying a non-local variable; with side effects "the order of evaluation matters" <span class="cite">("Side effect (computer science)," n.d.)</span>. Python fixes the order: operands are evaluated left to right, and in an assignment the right-hand side is evaluated before the left-hand side <span class="cite">(PSF, n.d.-i, §6.16)</span>. So the program below gives the same answer on every Python implementation, and swapping the operands changes the answer:</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>a = 5
+
+def fun1():
+    global a
+    a = 17
+    return 3
+
+a = a + fun1()     # a is read first: 5 + 3
+print(a)
+
+a = 5
+a = fun1() + a     # fun1() runs first: 3 + 17
+print(a)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>8
+20</code></pre>
+    </div>
+    <p>In the sample app, calling the tool <code>web_scrapper()</code> has the side effect of changing the global counters (lines 657 and 683, see 2a.5), and line 1001 depends on order: <code>time.perf_counter()</code> is evaluated before the subtraction, and "only the difference between the results of two calls is valid" <span class="cite">(PSF, n.d.-l, time.perf_counter)</span>:</p>
+<pre><code>        total_time_start = time.perf_counter()
+        result = crew.kickoff(inputs={'topic': topic})
+        total_time_seconds = time.perf_counter() - total_time_start</code></pre>
+    <p class="code-source">app.py, lines 999–1001</p>
+
+    <h3>Referential transparency</h3>
+    <p>An expression is referentially transparent when replacing a subexpression with another one that denotes the same value does not change the value of the expression <span class="cite">("Referential transparency," n.d.)</span>. Strictly functional languages forbid destructive reassignment in order to enforce referential transparency <span class="cite">("Assignment (computer science)," n.d.)</span>. Python does not, so a function with a side effect breaks it:</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>calls = 0
+
+def fun(x):
+    global calls
+    calls += 1          # side effect
+    return x + calls
+
+a, b, c = 10, 1, 1
+result1 = (fun(a) + b) / (fun(a) - c)
+temp = fun(a)
+result2 = (temp + b) / (temp - c)
+print(result1, result2)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>1.0909090909090908 1.1666666666666667</code></pre>
+    </div>
+    <p>In the sample app, <code>estimate_tokens()</code> reads only its parameter, so a call such as <code>estimate_tokens(summary)</code> can be replaced by its value. <code>time.perf_counter()</code> cannot: lines 999 and 1001 are the same call but must give different values.</p>
+<pre><code>def estimate_tokens(text: str) -&gt; int:
+    """Rough token estimator (conservative enough for budgeting)."""
+    if not text:
+        return 0
+    return max(1, len(text) // 4)</code></pre>
+    <p class="code-source">app.py, lines 159–163</p>
+
+    <!-- ===================================================== -->
+    <h2 id="overloading">2b.2 Overloaded operators</h2>
+    <h3>Concept</h3>
+    <p>With operator overloading, an operator has different implementations depending on its arguments; the language, the programmer or both can define them <span class="cite">("Operator overloading," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Built in:</strong> <code>+</code> adds numbers and concatenates two sequences of the same type; <code>*</code> multiplies numbers and repeats a sequence when one operand is an integer; <code>%</code> is the remainder for numbers and is "overloaded by string objects to perform old-style string formatting" <span class="cite">(PSF, n.d.-i, §6.7)</span>. <code>in</code> tests membership in containers and substrings in strings <span class="cite">(PSF, n.d.-i, §6.10.2)</span>.</li>
+      <li><strong>User-defined:</strong> a class can define methods with special names such as <code>__add__()</code>; this "is Python's approach to operator overloading" <span class="cite">(PSF, n.d.-i, §3.3, §3.3.8)</span>. Python cannot add new operator symbols: the set of operator tokens is fixed <span class="cite">(PSF, n.d.-i, §2.5)</span>.</li>
+      <li><strong>No address-of <code>&amp;</code>:</strong> in Python <code>&amp;</code> is only bitwise AND <span class="cite">(PSF, n.d.-i, §6.17)</span>; Boolean AND is the keyword <code>and</code> <span class="cite">(PSF, n.d.-i, §6.11)</span>.</li>
+    </ul>
+    <h3>In the sample app</h3>
+    <p><code>+</code> and <code>+=</code> on strings (concatenation), <code>*</code> on a string (repetition), <code>-</code> on two time values, and <code>in</code> on a string, a tuple and a set:</p>
+<pre><code>            padded = encoded + ("=" * (-len(encoded) % 4))
+    ...
+            search_url = "https://www.bing.com/search?q=" + urllib.parse.quote_plus(query)</code></pre>
+    <p class="code-source">app.py, lines 501, 509</p>
+<pre><code>                        text += page_text</code></pre>
+    <p class="code-source">app.py, line 420</p>
+<pre><code>                return (task.end_time - task.start_time).total_seconds()</code></pre>
+    <p class="code-source">app.py, line 1021</p>
+<pre><code>    if "mini" in model or "8b" in model:
+    ...
+            if analysis_model not in OPENAI_ALLOWED_MODELS:
+    ...
+    return value.strip().lower() in {"1", "true", "yes", "on"}</code></pre>
+    <p class="code-source">app.py, lines 147, 852, 1390</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>print(2 + 3, 2.5 + 1, "ab" + "cd", [1] + [2], "=" * 3)
+
+class Tokens:
+    def __init__(self, n):
+        self.n = n
+    def __add__(self, other):          # defines what + means for Tokens
+        return Tokens(self.n + other.n)
+
+total = Tokens(1200) + Tokens(800)
+print(total.n)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>5 3.5 abcd [1, 2] ===
+2000</code></pre>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="conversions">2b.3 Type conversions and errors in expressions</h2>
+    <h3>Concept</h3>
+    <p>Type conversion changes an expression from one data type to another, either implicitly (automatically) or explicitly; strongly typed languages typically do little implicit conversion, weakly typed languages many <span class="cite">("Type conversion," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Widening coercion in mixed-mode expressions:</strong> "when a binary arithmetic operator has operands of different numeric types, the operand with the 'narrower' type is widened to that of the other, where integer is narrower than floating point, which is narrower than complex" <span class="cite">(PSF, n.d.-c, Numeric types)</span>; <span class="cite">(PSF, n.d.-i, §6.1)</span>.</li>
+      <li><strong>Division:</strong> "Division of integers yields a float, while floor division of integers results in an integer" <span class="cite">(PSF, n.d.-i, §6.7)</span>.</li>
+      <li><strong>Widening can lose precision:</strong> floats are binary fractions, usually with 53 bits of precision, so many values are only approximated <span class="cite">(PSF, n.d.-j, §15)</span>. Large integers can therefore change when converted to <code>float</code> (Extra below).</li>
+      <li><strong>Narrowing is explicit:</strong> <code>int()</code> on a float "truncates towards zero" <span class="cite">(PSF, n.d.-b, int)</span>, discarding the fractional part <span class="cite">(PSF, n.d.-c, Numeric types)</span>.</li>
+      <li><strong>Casts:</strong> the constructors <code>int()</code>, <code>float()</code> and <code>complex()</code> produce numbers of a specific type <span class="cite">(PSF, n.d.-c, Numeric types)</span>; <code>str(object)</code> returns a string version of the object <span class="cite">(PSF, n.d.-c, str)</span>; <code>bool(x)</code> converts using the truth testing procedure <span class="cite">(PSF, n.d.-b, bool)</span>.</li>
+      <li><strong>No coercion between strings and numbers:</strong> for <code>+</code> the operands "must either both be numbers or both be sequences of the same type" <span class="cite">(PSF, n.d.-i, §6.7)</span>; otherwise <code>TypeError</code> is raised <span class="cite">(PSF, n.d.-a, TypeError)</span>.</li>
+    </ul>
+    <h3>Errors in expressions</h3>
+    <ul>
+      <li><strong>Division by zero:</strong> <code>/</code>, <code>//</code> and <code>%</code> raise <code>ZeroDivisionError</code> <span class="cite">(PSF, n.d.-i, §6.7)</span>; <span class="cite">(PSF, n.d.-a, ZeroDivisionError)</span>.</li>
+      <li><strong>Integer overflow cannot happen:</strong> "Integers have unlimited precision" <span class="cite">(PSF, n.d.-c, Numeric types)</span>, and <code>OverflowError</code> "cannot occur for integers (which would rather raise MemoryError than give up)" <span class="cite">(PSF, n.d.-a, OverflowError)</span>.</li>
+      <li><strong>Float overflow:</strong> some float operations raise <code>OverflowError</code>, but "most floating point operations are not checked" <span class="cite">(PSF, n.d.-a, OverflowError)</span>; in the Extra below, <code>10.0 ** 400</code> raises it while <code>1e308 * 10</code> gives <code>inf</code>.</li>
+    </ul>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>print(3 * 2.0, type(3 * 2.0).__name__)      # int widened to float
+print(int(7.9), int(-7.9))                  # float to int: truncates
+big = 2 ** 53 + 1
+print(float(big) == big, int(float(big)))   # int to float can lose digits
+print(int("5") + 3)
+try:
+    "5" + 3
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>6.0 float
+7 -7
+False 9007199254740992
+8
+TypeError: can only concatenate str (not "int") to str</code></pre>
+    </div>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>print(2 ** 100)
+try:
+    print(1 / 0)
+except ZeroDivisionError as e:
+    print("ZeroDivisionError:", e)
+try:
+    print(10.0 ** 400)
+except OverflowError as e:
+    print("OverflowError:", e)
+print(1e308 * 10)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>1267650600228229401496703205376
+ZeroDivisionError: division by zero
+OverflowError: (34, 'Numerical result out of range')
+inf</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>Line 351 mixes types: <code>len(text)</code> is an <code>int</code>, which is widened to <code>float</code> when multiplied by <code>0.15</code>; <code>int()</code> then narrows the product back to an <code>int</code>, and the comparison compares two integers:</p>
+<pre><code>    if len(cleaned) &lt; max(200, int(len(text) * 0.15)):</code></pre>
+    <p class="code-source">app.py, line 351</p>
+    <p><code>//</code> keeps an integer result (line 163), <code>/</code> produces a float (lines 1016–1017), and <code>str()</code> and <code>bool()</code> are explicit conversions (lines 1040 and 1196):</p>
+<pre><code>    return max(1, len(text) // 4)
+    ...
+        tokens = total_tokens / 1_000
+        tokens_summ = TOKENS_SUMMARIZATION / 1_000
+    ...
+        if not isinstance(result, str):
+            result = str(result)
+    ...
+            load_enabled = bool(azure_key and azure_base and azure_version)</code></pre>
+    <p class="code-source">app.py, lines 163, 1016–1017, 1039–1040, 1196</p>
+    <p>Errors: every divisor in these lines is a constant (<code>4</code>, <code>1_000</code>), so they cannot raise <code>ZeroDivisionError</code>. The token counters are integers that grow with <code>+=</code> (lines 657, 683), so they cannot overflow.</p>
+
+    <!-- ===================================================== -->
+    <h2 id="relational">2b.4 Relational and Boolean expressions</h2>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Relational operators:</strong> <code>&lt;</code>, <code>&gt;</code>, <code>==</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>!=</code>, <code>is [not]</code> and <code>[not] in</code> all have the same priority, "lower than that of any arithmetic, shifting or bitwise operation", and yield <code>True</code> or <code>False</code> <span class="cite">(PSF, n.d.-i, §6.10)</span>. Not-equal has one spelling, <code>!=</code> <span class="cite">(PSF, n.d.-i, §2.5)</span>.</li>
+      <li><strong>Chained comparisons:</strong> "Unlike C, ... expressions like <code>a &lt; b &lt; c</code> have the interpretation that is conventional in mathematics": <code>x &lt; y &lt;= z</code> means <code>x &lt; y and y &lt;= z</code>, with <code>y</code> evaluated once <span class="cite">(PSF, n.d.-i, §6.10)</span>. So <code>3 &lt; 2 &lt; 1</code> is <code>False</code> in Python.</li>
+      <li><strong>Different types:</strong> objects of different types, except different numeric types, never compare equal, and <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> raise <code>TypeError</code> where they do not make sense <span class="cite">(PSF, n.d.-c, Comparisons)</span>.</li>
+      <li><strong>Boolean operators:</strong> <code>not</code>, <code>and</code> and <code>or</code>, in that order of priority, below the comparisons <span class="cite">(PSF, n.d.-i, §6.17)</span>. <code>not a == b</code> means <code>not (a == b)</code> <span class="cite">(PSF, n.d.-c, Boolean operations)</span>.</li>
+      <li><strong>Truth values:</strong> <code>False</code>, <code>None</code>, numeric zero and empty strings and containers are false; all other values are true. <code>and</code> and <code>or</code> "return the last evaluated argument", not necessarily <code>True</code> or <code>False</code> <span class="cite">(PSF, n.d.-i, §6.11)</span>.</li>
+    </ul>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>print(3 &lt; 2 &lt; 1)            # 3 &lt; 2 and 2 &lt; 1
+print((3 &lt; 2) &lt; 1)          # what C computes: False &lt; 1
+print(not 1 == 2)           # not (1 == 2)
+print("1" == 1)
+try:
+    "1" &lt; 1
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>False
+True
+True
+False
+TypeError: '&lt;' not supported between instances of 'str' and 'int'</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>Arithmetic and calls are evaluated before the comparisons, and the comparisons before <code>and</code> (line 337). Because <code>and</code> binds tighter than <code>or</code>, line 340 needs parentheses to test "either avatar site, and a linked image":</p>
+<pre><code>        if links &gt;= 3 and len(plain) &lt; 30:
+    ...
+        if ("unavatar.io" in lower or "dicebear.com" in lower) and "[![" in lower:</code></pre>
+    <p class="code-source">app.py, lines 337, 340</p>
+    <p><code>not</code> binds tighter than <code>or</code>, so line 823 means "any of the three fields is empty", using the truth value of strings:</p>
+<pre><code>            if not azure_openai_key or not azure_api_base or not azure_api_version:</code></pre>
+    <p class="code-source">app.py, line 823</p>
+
+    <!-- ===================================================== -->
+    <h2 id="short-circuit">2b.5 Short-circuit evaluation</h2>
+    <h3>Concept</h3>
+    <p>With short-circuit evaluation the second argument of a Boolean operator is evaluated only if the first does not already decide the result: false for AND, true for OR <span class="cite">("Short-circuit evaluation," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><code>or</code> and <code>and</code> are short-circuit operators <span class="cite">(PSF, n.d.-c, Boolean operations)</span>; <code>x and y</code> evaluates <code>y</code> only if <code>x</code> is true, and <code>x or y</code> only if <code>x</code> is false <span class="cite">(PSF, n.d.-i, §6.11)</span>.</li>
+      <li>A chained comparison stops early too: in <code>x &lt; y &lt;= z</code>, <code>z</code> "is not evaluated at all when <code>x &lt; y</code> is found to be false" <span class="cite">(PSF, n.d.-i, §6.10)</span>. A conditional expression evaluates only one of its two branches <span class="cite">(PSF, n.d.-i, §6.13)</span>.</li>
+      <li><code>&amp;</code> and <code>|</code> are the bitwise operators, separate from the Boolean <code>and</code> and <code>or</code> <span class="cite">(PSF, n.d.-i, §6.17)</span>.</li>
+    </ul>
+    <h3>In the sample app</h3>
+    <p>Line 315 is the Python version of the lecture's search-loop example. While <code>cut_at</code> is still <code>None</code>, <code>pos &lt; cut_at</code> is never evaluated; if it were, comparing an <code>int</code> with <code>None</code> would raise <code>TypeError</code> (Extra below):</p>
+<pre><code>    cut_at = None
+    for marker in stop_markers:
+        pos = lowered.find(marker)
+        if pos != -1 and (cut_at is None or pos &lt; cut_at):
+            cut_at = pos</code></pre>
+    <p class="code-source">app.py, lines 312–316</p>
+    <p>Line 1008 reads <code>token_usage.total_tokens</code> only after checking that <code>token_usage</code> is not <code>None</code>. Line 1401 calls <code>str_to_bool()</code> only when <code>--debug</code> was not given. Lines 188 and 657 use <code>or</code> to give a default value, relying on <code>or</code> returning an operand:</p>
+<pre><code>        if token_usage is not None and hasattr(token_usage, "total_tokens"):
+            total_tokens = token_usage.total_tokens</code></pre>
+    <p class="code-source">app.py, lines 1008–1009</p>
+<pre><code>    debug_mode = args.debug or str_to_bool(os.getenv("DEBUG", "0"))</code></pre>
+    <p class="code-source">app.py, line 1401</p>
+<pre><code>    text = getattr(response, "output_text", "") or ""
+    ...
+            TOKENS_SUMMARIZATION += getattr(usage, "total_tokens", 0) or 0</code></pre>
+    <p class="code-source">app.py, lines 188, 657</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>items = [4, 8, 15]
+value = 99
+index = 0
+while index &lt; len(items) and items[index] != value:
+    index += 1
+print(index)
+
+print(repr("" or "default"), repr(0 or None), repr("a" and "b"))
+
+pos, cut_at = 5, None
+try:
+    pos &lt; cut_at
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>3
+'default' None 'b'
+TypeError: '&lt;' not supported between instances of 'int' and 'NoneType'</code></pre>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="assignment">2b.6 Assignment statements</h2>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Simple assignment:</strong> <code>=</code> is used "to (re)bind names to values and to modify attributes or items of mutable objects". The right-hand side is evaluated first, and the resulting object is assigned to each target list from left to right <span class="cite">(PSF, n.d.-i, §7.2)</span>. Equality is the separate operator <code>==</code> <span class="cite">(PSF, n.d.-i, §6.10)</span>.</li>
+      <li><strong>Compound (augmented) assignment:</strong> <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>**=</code> and the bitwise forms. <code>x += 1</code> is similar to <code>x = x + 1</code>, but <code>x</code> is evaluated only once and the operation is done in place when possible <span class="cite">(PSF, n.d.-i, §7.2.1)</span>.</li>
+      <li><strong>No <code>++</code> or <code>--</code>:</strong> they are not among Python's operator tokens <span class="cite">(PSF, n.d.-i, §2.5)</span>. <code>++count</code> is two unary plus operators <span class="cite">(PSF, n.d.-i, §6.6)</span> and leaves <code>count</code> unchanged; <code>count++</code> is a syntax error.</li>
+      <li><strong>Assignment as an expression:</strong> since Python 3.8 the assignment expression <code>:=</code> ("walrus") "assigns an expression to an identifier, while also returning the value of the expression" <span class="cite">(PSF, n.d.-i, §6.12)</span>. Plain <code>=</code> remains a statement.</li>
+      <li><strong>Conditional targets:</strong> a target may be a name, an attribute reference, a subscription, a slicing or a target list, but not a conditional expression <span class="cite">(PSF, n.d.-i, §7.2)</span>, so Perl's <code>($flag ? $total : $subtotal) = 0</code> has to be written with an <code>if</code> statement in Python.</li>
+      <li><strong>Multiple assignment:</strong> a target list unpacks an iterable, and <code>a, b = b, a</code> swaps two variables <span class="cite">(PSF, n.d.-i, §7.2)</span>. <code>x = y = 0</code> assigns one object to several targets <span class="cite">(PSF, n.d.-i, §7.2)</span>.</li>
+      <li><strong>Compared with functional languages:</strong> purely functional languages allow only single assignment, a form of name binding that cannot be changed later <span class="cite">("Assignment (computer science)," n.d.)</span>. Python names are also "simply names that refer to objects", but they can be rebound: <code>x = x + 1</code> creates a new <code>int</code> object and makes <code>x</code> refer to it <span class="cite">(PSF, n.d.-h, "Why did changing list 'y' also change list 'x'?")</span>.</li>
+    </ul>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>a, b = 1, 2
+a, b = b, a                 # swap
+x = y = 0                   # chained assignment
+count = 5
+count += 1                  # augmented assignment
+print(a, b, x, y, count)
+print(++count)              # two unary pluses, not an increment
+try:
+    compile("count++", "&lt;demo&gt;", "exec")
+except SyntaxError as e:
+    print("SyntaxError:", e.msg)
+
+text = "multi-agent research"
+if (n := len(text)) &gt; 10:   # assignment expression
+    print(n)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>2 1 0 0 6
+6
+SyntaxError: invalid syntax
+20</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>Simple assignment of an arithmetic result, augmented assignment on an integer counter and on a string, and unpacking a tuple into two names. The app does not use <code>:=</code> or chained assignment.</p>
+<pre><code>    max_chars = max_tokens * 4</code></pre>
+    <p class="code-source">app.py, line 170</p>
+<pre><code>            dropped += 1
+    ...
+                        text += page_text
+    ...
+        RETRIEVAL_CONTEXT_USED_TOKENS += consumed_tokens</code></pre>
+    <p class="code-source">app.py, lines 332, 420, 683</p>
+<pre><code>    result_output, stats_output = result_container[0]</code></pre>
+    <p class="code-source">app.py, line 777</p>
+
+    <!-- ===================================================== -->
+    <h2 id="mixed-mode">2b.7 Mixed-mode assignment</h2>
+    <h3>In Python</h3>
+    <p>Python variables have no declared type (2a.3), so an assignment never converts a value to fit its target: the name is simply bound to the resulting object <span class="cite">(PSF, n.d.-i, §7.2)</span>. Any conversion happens inside the expression, by the rules in <a href="#conversions">2b.3</a> <span class="cite">(PSF, n.d.-i, §6.1)</span>. A type annotation such as <code>x: int</code> does not change this, because annotations are not enforced at run time <span class="cite">(PSF, n.d.-m, introduction)</span>. So assigning a <code>float</code> to a name that held an <code>int</code> is always allowed, in either direction.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>total: int = 10
+total = total / 4           # / always gives a float
+print(total, type(total).__name__)
+budget = 3500
+budget += 0.5               # the name is now bound to a float
+print(budget, type(budget).__name__)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>2.5 float
+3500.5 float</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p><code>total_tokens</code> is an integer count, but <code>tokens</code> is bound to a <code>float</code> because <code>/</code> was used. <code>task_duration_seconds()</code> is annotated <code>-&gt; float</code> and returns <code>0.0</code> rather than <code>0</code>, so that both of its return statements give the same type:</p>
+<pre><code>        tokens = total_tokens / 1_000</code></pre>
+    <p class="code-source">app.py, line 1016</p>
+<pre><code>        def task_duration_seconds(task: Task) -&gt; float:
+            if task.start_time and task.end_time:
+                return (task.end_time - task.start_time).total_seconds()
+            return 0.0</code></pre>
+    <p class="code-source">app.py, lines 1019–1022</p>
+
+    <!-- ===================================================== -->
+    <h2 id="in-the-app">2b.8 Summary for the sample app: a non-trivial expression</h2>
+    <p>Each row applies the rules cited in 2b.1–2b.5 to one sub-expression of line 351, in the order Python evaluates them.</p>
+<pre><code>    if len(cleaned) &lt; max(200, int(len(text) * 0.15)):</code></pre>
+    <p class="code-source">app.py, line 351</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Sub-expression</th><th>Rule</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>len(cleaned)</code></td><td>Left operand of <code>&lt;</code> is evaluated first <span class="cite">(PSF, n.d.-i, §6.16)</span>.</td><td><code>int</code></td></tr>
+          <tr><td>2</td><td><code>len(text)</code></td><td>Calls bind tightest; arguments are evaluated before a call runs <span class="cite">(PSF, n.d.-i, §6.16–6.17)</span>.</td><td><code>int</code></td></tr>
+          <tr><td>3</td><td><code>len(text) * 0.15</code></td><td>Mixed-mode: the <code>int</code> is widened <span class="cite">(PSF, n.d.-c, Numeric types)</span>.</td><td><code>float</code></td></tr>
+          <tr><td>4</td><td><code>int(...)</code></td><td>Explicit narrowing; truncates toward zero <span class="cite">(PSF, n.d.-b, int)</span>.</td><td><code>int</code></td></tr>
+          <tr><td>5</td><td><code>max(200, ...)</code></td><td>Function call; returns the largest argument <span class="cite">(PSF, n.d.-b, max)</span>.</td><td><code>int</code></td></tr>
+          <tr><td>6</td><td><code>... &lt; ...</code></td><td>Comparison has lower priority than all arithmetic and yields a Boolean <span class="cite">(PSF, n.d.-i, §6.10)</span>.</td><td><code>bool</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Line 501 (see <a href="#arithmetic">2b.1</a>) is a second example, where precedence and the overloaded <code>*</code> and <code>+</code> on strings matter (see also <a href="#pitfall">2b.11</a>).</p>
+
+    <!-- ===================================================== -->
+    <h2 id="alternatives">2b.9 Alternatives in Python</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>Alternatives</th><th>When to use each</th></tr></thead>
+        <tbody>
+          <tr><td>Use a default value</td><td><code>x or default</code>; <code>x if x is not None else default</code>; an <code>if</code> statement</td><td><code>or</code> returns its first true operand <span class="cite">(PSF, n.d.-i, §6.11)</span>, so it also replaces valid false values such as <code>0</code> or <code>""</code>; use it only when every false value means "missing", as in lines 188 and 657. Use a conditional expression to replace only <code>None</code>. The FAQ calls the older <code>cond and a or b</code> idiom unsafe and recommends <code>... if ... else ...</code> <span class="cite">(PSF, n.d.-h, "Is there an equivalent of C's "?:" ternary operator?")</span>.</td></tr>
+          <tr><td>Divide</td><td><code>/</code>; <code>//</code>; <code>divmod()</code>; <code>int(a / b)</code></td><td><code>/</code> when a fractional result is wanted (line 1016); <code>//</code> for a whole number rounded towards minus infinity (line 163); <code>divmod()</code> for quotient and remainder together <span class="cite">(PSF, n.d.-c, Numeric types)</span>. <code>int(a / b)</code> truncates towards zero instead <span class="cite">(PSF, n.d.-b, int)</span>, so it differs from <code>//</code> for negative results.</td></tr>
+          <tr><td>Choose between two values</td><td>Conditional expression; <code>if</code> statement</td><td>A conditional expression fits inside another expression, such as a keyword argument (lines 935 and 950) <span class="cite">(PSF, n.d.-i, §6.13)</span>; an <code>if</code> statement is clearer when each branch needs more than one value or statement.</td></tr>
+          <tr><td>Assign</td><td><code>=</code>; augmented <code>+=</code> etc.; unpacking; <code>:=</code></td><td><code>=</code> for a new value; augmented assignment when the new value depends on the old one, which evaluates the target once <span class="cite">(PSF, n.d.-i, §7.2.1)</span>; unpacking when a function returns several values (line 777) <span class="cite">(PSF, n.d.-i, §7.2)</span>; <code>:=</code> to keep a value computed in an <code>if</code> or <code>while</code> condition <span class="cite">(PSF, n.d.-i, §6.12)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>usage_tokens = 0                                     # a real value of zero
+print(usage_tokens or 500)                           # or: any false value is replaced
+print(usage_tokens if usage_tokens is not None else 500)   # only None is replaced
+
+print(7 / 2, 7 // 2, divmod(7, 2), -7 // 2, int(-7 / 2))
+
+total = 0
+total = total + 5                 # plain assignment
+total += 5                        # augmented assignment
+low, high = 3500, 14000           # unpacking
+if (budget := min(high, 5000 * 3)) &gt; low:   # assignment expression
+    print(total, low, high, budget)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>500
+0
+3.5 3 (3, 1) -4 -3
+10 3500 14000 14000</code></pre>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="evaluation">2b.10 Evaluation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <tbody>
+          <tr><td>Readability</td><td>Good: chained comparisons read like mathematics <span class="cite">(PSF, n.d.-i, §6.10)</span>, Boolean operators are the words <code>and</code>, <code>or</code> and <code>not</code> <span class="cite">(PSF, n.d.-i, §6.11)</span>, and <code>=</code> and <code>==</code> cannot be confused because plain assignment is not an expression <span class="cite">(PSF, n.d.-i, §6.12, §7.2)</span>. Weaker: one symbol has several meanings (<code>%</code> is remainder or string formatting, <code>*</code> is product or repetition) <span class="cite">(PSF, n.d.-i, §6.7)</span>, so the reader of line 501 must know the operand types, and <code>-1**2</code> is <code>-1</code> <span class="cite">(PSF, n.d.-i, §6.5)</span>.</td></tr>
+          <tr><td>Writability</td><td>Good: <code>x or default</code>, conditional expressions, augmented assignment and unpacking keep code short (lines 188, 935, 683, 777) <span class="cite">(PSF, n.d.-i, §6.11, §6.13, §7.2, §7.2.1)</span>; mixed <code>int</code>/<code>float</code> arithmetic needs no casts <span class="cite">(PSF, n.d.-c, Numeric types)</span>; user classes can overload operators <span class="cite">(PSF, n.d.-i, §3.3)</span>.</td></tr>
+          <tr><td>Reliability</td><td>Good: operand evaluation order is defined <span class="cite">(PSF, n.d.-i, §6.16)</span>; integers cannot overflow <span class="cite">(PSF, n.d.-a, OverflowError)</span>; strings and numbers are never silently mixed <span class="cite">(PSF, n.d.-i, §6.7)</span>; short-circuiting protects line 315 from a <code>TypeError</code>. Weaker: type errors in expressions appear only at run time <span class="cite">(PSF, n.d.-a, TypeError)</span>; most float operations are not checked for overflow <span class="cite">(PSF, n.d.-a, OverflowError)</span>; <code>or</code> treats a valid <code>0</code> as missing (2b.9); and functions with side effects are allowed in expressions (2b.1).</td></tr>
+          <tr><td>Cost</td><td>Unlimited-precision integers <span class="cite">(PSF, n.d.-c, Numeric types)</span> and the run-time choice of an operator's meaning through special methods <span class="cite">(PSF, n.d.-i, §3.3)</span> are work done while the program runs. Short-circuit evaluation saves work, for example line 1401 skips <code>str_to_bool()</code> <span class="cite">(PSF, n.d.-i, §6.11)</span>; augmented assignment evaluates its target once and may work in place <span class="cite">(PSF, n.d.-i, §7.2.1)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="pitfall">2b.11 Pitfall</h2>
+    <h3>Precedence and overloaded <code>%</code> in the padding expression</h3>
+    <p>Line 501 needs both pairs of parentheses. If the inner ones are dropped, <code>"=" * -len(encoded) % 4</code> groups left to right as <code>("=" * -len(encoded)) % 4</code>, because <code>*</code> and <code>%</code> have the same precedence <span class="cite">(PSF, n.d.-i, §6.17)</span>. A negative repetition factor yields an empty string, and <code>%</code> with a string on the left is not remainder but string formatting <span class="cite">(PSF, n.d.-i, §6.7)</span>. The format string <code>""</code> has no place for the argument <code>4</code>, so Python raises <code>TypeError</code> instead of padding:</p>
+<pre><code>            padded = encoded + ("=" * (-len(encoded) % 4))</code></pre>
+    <p class="code-source">app.py, line 501</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>import base64
+
+encoded = "aHR0cHM6Ly9leGFtcGxlLm9yZw"        # Base64 text with its "=" removed
+print(len(encoded), -len(encoded) % 4)
+
+padded = encoded + ("=" * (-len(encoded) % 4))  # as in app.py line 501
+print(base64.urlsafe_b64decode(padded.encode()).decode())
+
+try:
+    padded = encoded + ("=" * -len(encoded) % 4)    # inner parentheses dropped
+except TypeError as e:
+    print("TypeError:", e)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>26 2
+https://example.org
+TypeError: not all arguments converted during string formatting</code></pre>
+    </div>
+    <p>The same expression would also behave differently if ported to C: Python's <code>-26 % 4</code> is <code>2</code> because the result has the sign of the second operand <span class="cite">(PSF, n.d.-i, §6.7)</span>, and the FAQ notes that C compilers that truncate division make <code>i % j</code> take the sign of <code>i</code> <span class="cite">(PSF, n.d.-h, "Why does -22 // 10 return -3?")</span>. Code ported to C would therefore compute <code>-2</code> where Python computes <code>2</code>.</p>
 
     <nav class="pager" aria-label="Page navigation">
       <a href="names-bindings.html">&larr; 2a Names &amp; Bindings</a>

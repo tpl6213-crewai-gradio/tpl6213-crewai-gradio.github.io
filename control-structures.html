@@ -32,37 +32,61 @@
     <h1>2c Control Structures</h1>
     <p class="lead">Lecture 8. Owner: TODO (member name)</p>
 
-    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>f8a78a9</code> of the sample app (CrewAI Multiagent Research Tool). Line numbers refer to that commit.</p>
 
     <h2 id="in-the-app">2c.1 In the sample app</h2>
 
     <h3>Selection</h3>
-<pre><code>        if not self.api_key:
-            raise ValueError("OpenAI API key is required")</code></pre>
-    <p class="code-source">app.py, lines 39–40</p>
+<pre><code>        if provider == "azure":
+            azure_visibility = True
+        elif provider == "openai":
+            openai_visibility = True
+        elif provider == "groq":
+            groq_visibility = True</code></pre>
+    <p class="code-source">app.py, lines 1165–1170</p>
 
-    <h3>Loop</h3>
-<pre><code>    def get_messages(self) -&gt; List[Dict]:
-        messages = []
-        while not self.message_queue.empty():
-            messages.append(self.message_queue.get())
-        return messages</code></pre>
-    <p class="code-source">app.py, lines 21–25</p>
+    <h3>Loops</h3>
+    <p>A <code>for</code> loop with <code>continue</code> and an early <code>return</code>, inside the search tool:</p>
+<pre><code>        for row in ddg_results:
+            link = (row.get("link") or "").strip()
+            if not link or link in seen_links:
+                continue
+            seen_links.add(link)
+            combined.append(row)
+            if len(combined) &gt;= 5:
+                return combined</code></pre>
+    <p class="code-source">app.py, lines 564–571</p>
+
+    <p>A <code>while</code> loop that polls the worker thread every 0.1 seconds:</p>
+<pre><code>    while kickoff_thread.is_alive():
+        # Read new output from mystdout
+        new_output = mystdout.getvalue()
+        if new_output != verbose_output:
+            verbose_output = new_output
+            clean_verbose = ansi_escape.sub('', verbose_output)
+            yield result_output, clean_verbose, stats_output
+        time.sleep(0.1)</code></pre>
+    <p class="code-source">app.py, lines 765–772</p>
 
     <h3>Error handling</h3>
-<pre><code>            def run_crew():
-                try:
-                    crew.kickoff()
-                except Exception as e:
-                    print(f"Error in crew execution: {str(e)}")
-                    self.message_queue.add_message({
-                        "role": "assistant",
-                        "content": f"An error occurred: {str(e)}",
-                        "metadata": {"title": "❌ Error"}
-                    })</code></pre>
-    <p class="code-source">app.py, lines 190–199</p>
+<pre><code>        try:
+            results = DDGS().text(candidate, max_results=5, timelimit='m')
+            ddg_results = [
+                {
+                    "title": result.get("title", ""),
+                    "snippet": result.get("body", ""),
+                    "link": result.get("href", ""),
+                }
+                for result in results
+            ]
+        except Exception as e:
+            logger.error("Error performing DDG search: %s", str(e))
 
-    <p class="todo">Explain each structure. Other examples to mention: if/else at lines 137–140, the polling while loop at lines 204–209, async for at lines 280–282, and the try/except blocks at lines 168–217 and 279–289.</p>
+        if not ddg_results:
+            ddg_results = _bing_fallback_search(candidate, max_results=5)</code></pre>
+    <p class="code-source">app.py, lines 548–562</p>
+
+    <p class="todo">Explain each structure. Other examples to mention: the if/elif/else chain on MODEL_CHOICE (lines 616–652), the guard clauses that return early (lines 808–811), the outer for loop over search candidates (lines 546–573), the list comprehension (lines 550–557), the try/finally with a nested try/except (lines 734–750), and the try/except around the whole run in kickoff_crew (lines 797 and 1043–1045).</p>
 
     <h2 id="alternatives">2c.2 Alternatives in Python</h2>
     <p class="todo">Compare if/elif vs match vs dictionary dispatch; for vs while vs comprehensions; try/except/else/finally vs context managers (with). Short example of each and when to use it.</p>
@@ -81,6 +105,15 @@
     </div>
 
     <h2 id="pitfall">2c.4 Pitfall</h2>
+    <p>The app silently ignores some errors. When the worker thread cleans up its event loop, any exception is caught and dropped:</p>
+<pre><code>        finally:
+            try:
+                loop.run_until_complete(loop.shutdown_asyncgens())
+            except Exception:
+                pass
+            loop.close()</code></pre>
+    <p class="code-source">app.py, lines 745–750</p>
+    <p class="todo">Explain why except Exception: pass hides real problems, and that kickoff_crew returns errors as normal text (lines 1043–1045) instead of raising them, so the caller cannot tell an error message from a report.</p>
     <div class="extra">
       <span class="label">Extra (not from sample app)</span>
       <p class="todo">Add a runnable snippet from extras/pitfalls/, e.g. a bare except that swallows a real error, with an explanation.</p>

@@ -32,25 +32,63 @@
     <h1>2d Subprograms</h1>
     <p class="lead">Lecture 9. Owner: TODO (member name)</p>
 
-    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>a850384</code> of the sample app. Line numbers refer to that commit.</p>
+    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>f8a78a9</code> of the sample app (CrewAI Multiagent Research Tool). Line numbers refer to that commit.</p>
 
     <h2 id="in-the-app">2d.1 In the sample app</h2>
-    <p>A method with a parameter and a return value. It takes <code>inquiry</code> and returns a list of two <code>Task</code> objects:</p>
-<pre><code>    def create_tasks(self, inquiry: str) -&gt; List[Task]:</code></pre>
-    <p class="code-source">app.py, line 70</p>
-<pre><code>        return [inquiry_resolution, quality_assurance_review]</code></pre>
-    <p class="code-source">app.py, line 107</p>
+    <p>A function with two parameters and a return value. It takes <code>text</code> and <code>max_tokens</code> and returns the shortened text:</p>
+<pre><code>def trim_text_to_token_budget(text: str, max_tokens: int) -&gt; str:
+    """Trim text to an approximate token budget using char-based estimation."""
+    if max_tokens &lt;= 0:
+        return ""
+    max_chars = max_tokens * 4
+    if len(text) &lt;= max_chars:
+        return text
+    return text[:max_chars].rstrip()</code></pre>
+    <p class="code-source">app.py, lines 166–173</p>
 
-    <p>Parameter passing: <code>process_input</code> receives the chat history list from Gradio:</p>
-<pre><code>        async def process_input(inquiry_text, website_url_text, history, api_key):
-            nonlocal support_crew
-            if not api_key:
-                history = history or []
-                history.append({</code></pre>
-    <p class="code-source">app.py, lines 257–261</p>
+    <p>Default parameter values:</p>
+<pre><code>def _fetch_html_with_retry(url: str, headers: dict[str, str], timeout: int = 15) -&gt; Optional[str]:
+    ...
+    def _bing_fallback_search(query: str, max_results: int = 5) -&gt; list[dict]:</code></pre>
+    <p class="code-source">app.py, lines 212, 507</p>
+
+    <p>A call that passes every argument by keyword:</p>
+<pre><code>            result_container[0] = kickoff_crew(
+                topic=agent_input, 
+                provider_choice=provider_choice,
+                analysis_model=analysis_model,
+                azure_openai_key=azure_openai_key,
+                azure_api_base=azure_api_base,
+                azure_api_version=azure_api_version,
+                openai_api_key=openai_api_key,
+                groq_api_key=groq_api_key
+            )</code></pre>
+    <p class="code-source">app.py, lines 735–744</p>
+
+    <p>A function that returns two values as a tuple, and the caller that unpacks them:</p>
+<pre><code>        return result, stats_output
+    ...
+    result_output, stats_output = result_container[0]</code></pre>
+    <p class="code-source">app.py, lines 1042, 777</p>
+
+    <p>Functions passed as values: to a thread, and to a Gradio event:</p>
+<pre><code>    kickoff_thread = threading.Thread(target=run_kickoff)
+    ...
+    submit_button.click(
+        fn=capture_verbose_output,</code></pre>
+    <p class="code-source">app.py, lines 752, 1355–1356</p>
+
+    <p>A decorator that turns an ordinary function into a CrewAI tool the agent can call:</p>
+<pre><code>@tool('DuckDuckGoSearchResults')
+def search_results(search_query: str) -&gt; list:</code></pre>
+    <p class="code-source">app.py, lines 484–485</p>
+
+    <p>A generator: <code>capture_verbose_output()</code> uses <code>yield</code> (lines 760, 771 and 781), so Gradio can update the page several times during one call:</p>
+<pre><code>            yield result_output, clean_verbose, stats_output</code></pre>
+    <p class="code-source">app.py, line 771</p>
 
     <h3>How parameters are passed</h3>
-    <p class="todo">Explain call by sharing (pass-by-object-reference): history.append / history.extend (lines 261, 273, 281) change the caller's list, but history = history or [] only rebinds the local name. Also mention the default parameter emoji="🤖" (line 111) and functions passed as values (task_callback at line 187, target=run_crew at line 201).</p>
+    <p class="todo">Explain call by sharing (pass-by-object-reference): the function receives a reference to the same object. The arguments in this app are mostly strings, which are immutable, so the caller's value cannot be changed; compare a mutable list such as result_container (lines 728 and 735), whose element is changed by the nested function. Also explain keyword arguments (lines 735–744), default values (lines 212 and 507), returning a tuple (line 1042), functions as values (lines 752 and 1356), the @tool decorator (lines 484 and 575) and generators (lines 760, 771, 781).</p>
 
     <h2 id="alternatives">2d.2 Alternatives in Python</h2>
     <p class="todo">Compare positional, keyword, default, *args and **kwargs parameters; regular functions vs generators vs async functions vs async generators. Short example of each and when to use it.</p>
@@ -69,7 +107,19 @@
     </div>
 
     <h2 id="pitfall">2d.4 Pitfall</h2>
-    <p>The type hint on <code>process_support</code> (line 110) says <code>Generator</code>, but the function is an <code>async</code> generator. Python does not check type hints at run time, so the wrong hint is never reported.</p>
+    <p><code>export_to_markdown()</code> returns a file path when it works, but an error message when it fails. Both are strings, and the caller passes the value to a <code>gr.File</code> output (lines 1370–1374), which expects a path:</p>
+<pre><code>def export_to_markdown(result):
+    """Utility to export the final result to an output.md file."""
+    try:
+        os.makedirs("outputs", exist_ok=True)
+        with open("outputs/output.md", "w") as file:
+            file.write(result)
+        return "outputs/output.md"
+    except Exception as e:
+        logger.error("Error exporting to markdown: %s", str(e))
+        return f"Error exporting: {e}"</code></pre>
+    <p class="code-source">app.py, lines 200–209</p>
+    <p class="todo">Explain why returning two different kinds of value from one function is risky, and what raising an exception or returning None would change.</p>
     <div class="extra">
       <span class="label">Extra (not from sample app)</span>
       <p class="todo">Add a runnable snippet from extras/pitfalls/ that shows the mutable default argument problem, with an explanation.</p>

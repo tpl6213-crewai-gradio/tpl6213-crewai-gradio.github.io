@@ -63,44 +63,44 @@
         <p class="eyebrow"><span class="prompt" aria-hidden="true">&gt;_</span> TPL 6213 Programming Language Concepts · Multimedia University</p>
         <h1 id="hero-title">Tuju<span class="caret" aria-hidden="true"></span></h1>
         <p class="tagline">How Python builds a multi-agent web app with Gradio and CrewAI</p>
-        <p class="intro">We are a four-member group studying language option 4, Python Web with Gradio (CrewAI). We take one open-source app, explain the Python features inside it, and show how two AI agents work together to answer a support question.</p>
+        <p class="intro">We are a four-member group studying language option 4, Python Web with Gradio (CrewAI). We take one open-source app, explain the Python features inside it, and show how two AI agents work together to research a topic and write a report.</p>
         <div class="hero-actions">
           <a class="btn" href="background.html">Start reading <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-ghost" href="#research">What we study</a>
         </div>
         <ul class="chips" aria-label="Technologies">
-          <li>Python 3.11</li>
-          <li>Gradio 5.50</li>
-          <li>CrewAI 1.6</li>
+          <li>Python</li>
+          <li>Gradio 6.2</li>
+          <li>CrewAI</li>
         </ul>
       </div>
 
       <!-- Illustration of the sample app's chat window -->
-      <figure class="mock" aria-label="Illustration: the sample app's chat window as the two agents work">
-        <div class="mock-bar" aria-hidden="true"><span></span><span></span><span></span><em>Support Process</em></div>
+      <figure class="mock" aria-label="Illustration: the sample app's research run as the two agents work">
+        <div class="mock-bar" aria-hidden="true"><span></span><span></span><span></span><em>Automatic Insights Generation with Multi-Agents</em></div>
         <ol class="mock-feed">
           <li class="msg msg-user">
             <span class="msg-icon"><svg aria-hidden="true"><use href="#i-user"/></svg></span>
-            <div><strong>Question</strong>How do I add a tool to an agent?<small>Documentation: docs.crewai.com</small></div>
+            <div><strong>Enter Topic</strong>Multi-agent frameworks in Python<small>Provider: openai · Analysis model: gpt-5-mini</small></div>
           </li>
           <li class="msg">
             <span class="msg-icon"><svg aria-hidden="true"><use href="#i-bot"/></svg></span>
-            <div><strong>Senior Support Representative</strong>Analyze customer inquiry and provide comprehensive support</div>
+            <div><strong>Researcher</strong>Search and collect detailed information on the topic</div>
           </li>
           <li class="msg">
             <span class="msg-icon"><svg aria-hidden="true"><use href="#i-clipboard"/></svg></span>
-            <div><strong>Output from Senior Support Representative</strong>Draft answer, built from the scraped page</div>
+            <div><strong>DuckDuckGoSearchResults · WebScrapper</strong>Draft report with sources</div>
           </li>
           <li class="msg">
             <span class="msg-icon"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
-            <div><strong>Support Quality Assurance Specialist</strong>Review and improve the support representative's response</div>
+            <div><strong>Editor</strong>Compile and refine the information into a comprehensive report</div>
           </li>
           <li class="msg msg-final">
             <span class="msg-icon"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-            <div><strong>Final Response</strong>Final response is ready!</div>
+            <div><strong>Result</strong>Final report, statistics and Markdown export</div>
           </li>
         </ol>
-        <figcaption>Illustration based on the app's own step labels (<code>app.py</code>, lines 128–181).</figcaption>
+        <figcaption>Illustration based on the app's own labels and agent goals (<code>app.py</code>, lines 923–952 and 1078–1154). The topic is only an example.</figcaption>
       </figure>
     </div>
 
@@ -109,7 +109,7 @@
       <dl class="stats-grid" aria-label="Project in numbers">
         <div class="stat"><dt class="stat-label">group members</dt><dd class="stat-num">4</dd></div>
         <div class="stat"><dt class="stat-label">AI agents working in sequence</dt><dd class="stat-num">2</dd></div>
-        <div class="stat"><dt class="stat-label">lines of Python analysed</dt><dd class="stat-num">309</dd></div>
+        <div class="stat"><dt class="stat-label">lines of Python analysed</dt><dd class="stat-num">1,425</dd></div>
         <div class="stat"><dt class="stat-label">language elements studied</dt><dd class="stat-num">4</dd></div>
       </dl>
     </div>
@@ -125,7 +125,7 @@
       </div>
 
       <blockquote class="question">
-        <p>How do Python's names, expressions, control structures and subprograms let two AI agents work together and stream their progress to a web page?</p>
+        <p>How do Python's names, expressions, control structures and subprograms let two AI agents research a topic together and stream their progress to a web page?</p>
       </blockquote>
 
       <div class="pillars">
@@ -139,21 +139,21 @@
           <span class="pillar-num">02</span>
           <span class="label">Frameworks</span>
           <h3>Gradio + CrewAI</h3>
-          <p>Gradio builds the web page and the live chat window. CrewAI defines the agents, their tasks and the order they run in.</p>
+          <p>Gradio builds the web page and the live log window. CrewAI defines the agents, their tasks and the order they run in.</p>
         </div>
         <div class="pillar">
           <span class="pillar-num">03</span>
           <span class="label">System feature</span>
           <h3>Multi-agent orchestration</h3>
-          <p>A crew of two agents runs in sequence and hands its draft from one agent to the next, hosted on a free server.</p>
+          <p>A crew of two agents runs in sequence and hands its draft from the Researcher to the Editor, hosted on a free server.</p>
         </div>
       </div>
 
       <ol class="steps" aria-label="How the sample application works">
-        <li><span class="step-num">1</span><strong>User asks</strong><span>Types a question and a documentation URL</span></li>
-        <li><span class="step-num">2</span><strong>Agent 1 drafts</strong><span>The Support Representative reads the page and writes an answer</span></li>
-        <li><span class="step-num">3</span><strong>Agent 2 reviews</strong><span>The Quality Assurance Specialist checks and polishes it</span></li>
-        <li><span class="step-num">4</span><strong>Page updates live</strong><span>Each step streams into the chat window</span></li>
+        <li><span class="step-num">1</span><strong>User asks</strong><span>Chooses a provider and model, and types a research topic</span></li>
+        <li><span class="step-num">2</span><strong>Agent 1 researches</strong><span>The Researcher searches the web, reads the best pages and writes a draft</span></li>
+        <li><span class="step-num">3</span><strong>Agent 2 edits</strong><span>The Editor turns the draft into a final report with sources</span></li>
+        <li><span class="step-num">4</span><strong>Page updates live</strong><span>The agents' logs stream into the page, then the report and statistics appear</span></li>
       </ol>
     </div>
   </section>
@@ -270,7 +270,7 @@
         <span class="brand-mark" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>
         <span class="brand-text"><span class="brand-name">Tuju</span><span class="brand-sub">TPL 6213 · Multimedia University</span></span>
       </a>
-      <p>This site is a student report. The sample application is by Yuvraj Sharma and is used under the MIT licence.</p>
+      <p>This site is a student report. The sample application, CrewAI Multiagent Research Tool, is by dromerosm and is used unchanged under the CC BY-NC-ND 4.0 licence.</p>
     </div>
     <nav aria-label="Footer">
       <ul>
