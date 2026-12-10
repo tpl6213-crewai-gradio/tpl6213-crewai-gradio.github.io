@@ -29,35 +29,330 @@
   </nav>
 
   <main id="content">
-    <h1>2c Control Structures</h1>
-    <p class="lead">Lecture 8. Owner: TODO (member name)</p>
+    <h1>2c Statement-Level Control Structures</h1>
+    <p class="lead">Lecture 8, applied to Python and to the sample app. Owner: TODO (member name)</p>
 
-    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>f8a78a9</code> of the sample app (CrewAI Multiagent Research Tool). Line numbers refer to that commit.</p>
+    <p class="note">The topics and their order follow Lecture 8 <span class="cite">(FIST, n.d.-c)</span>. The explanations come from the official Python 3.11 documentation <strong>(PSF, n.d.-x, §…)</strong>, from Python Enhancement Proposals (PEPs) and, for general programming-language terms that the Python documentation does not define, Wikipedia. <strong>app.py, line N</strong> is the sample app (CrewAI Multiagent Research Tool) at commit <code>f8a78a9</code>. Full entries are on the <a href="references.html">References</a> page. Code marked <strong>Extra</strong> was written by us to show a point and was run with Python 3.13; the files are in <code>extras/control-structures/</code>.</p>
 
-    <h2 id="in-the-app">2c.1 In the sample app</h2>
+    <p>Contents: <a href="#intro">2c.1 Control structures and structured programming</a> · <a href="#two-way">2c.2 Two-way selection and nesting</a> · <a href="#multi-way">2c.3 Multiple-way selection</a> · <a href="#counter">2c.4 Counter-controlled loops</a> · <a href="#logical">2c.5 Logically controlled loops</a> · <a href="#user-exits">2c.6 User-located exits: break and continue</a> · <a href="#data-iteration">2c.7 Iteration over data structures</a> · <a href="#in-the-app">2c.8 Summary for the sample app</a> · <a href="#alternatives">2c.9 Alternatives</a> · <a href="#evaluation">2c.10 Evaluation</a> · <a href="#pitfall">2c.11 Pitfall</a></p>
 
-    <h3>Selection</h3>
-<pre><code>        if provider == "azure":
+    <!-- ===================================================== -->
+    <h2 id="intro">2c.1 Control structures and structured programming</h2>
+    <h3>Concept</h3>
+    <p>Control flow is the order in which a program's statements are executed: control moves to the next statement unless a control flow statement transfers it somewhere else <span class="cite">("Control flow," n.d.)</span>. Structured programming builds control flow only from block-structured sequence, selection (if-then-else, switch) and iteration (for, while); its original goal was to remove the need for <code>goto</code>, whose unrestricted use leads to "spaghetti code" <span class="cite">("Structured programming," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Control statements are compound statements.</strong> "The <code>if</code>, <code>while</code> and <code>for</code> statements implement traditional control flow constructs"; <code>try</code> adds exception handlers and <code>match</code> does pattern matching <span class="cite">(PSF, n.d.-j, §8, §8.6)</span>.</li>
+      <li><strong>Control statement plus the statements it controls.</strong> A compound statement consists of clauses; each clause has a header, which starts with a keyword and ends with a colon, and a <em>suite</em>, "a group of statements controlled by a clause" <span class="cite">(PSF, n.d.-j, §8)</span>. This is the lecture's "control structure".</li>
+      <li><strong>Selection and iteration:</strong> Python has <code>if</code> and <code>match</code> for selection and <code>while</code> and <code>for</code> for iteration; repetition can also be written with recursion (<a href="#logical">2c.5</a>).</li>
+      <li><strong>One entry, no <code>goto</code>:</strong> Python has no <code>goto</code>. The Design FAQ explains that branching (<code>if</code>, <code>and</code>, <code>or</code>, conditional expressions) and looping (<code>while</code>, <code>for</code>, with <code>break</code> and <code>continue</code>) make it unnecessary, and that exceptions can act as a "structured goto", which "doesn't allow you to jump into the middle of a loop" <span class="cite">(PSF, n.d.-d, "Why is there no goto?")</span>. So every Python control structure is entered only at its top.</li>
+    </ul>
+    <h3>In the sample app</h3>
+    <p>We counted the control statements in <code>app.py</code> with Python's <code>ast</code> module:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Construct</th><th>Count in app.py</th><th>Lecture 8 part</th></tr></thead>
+        <tbody>
+          <tr><td><code>if</code> statements</td><td>75, with 12 <code>elif</code> clauses in 7 <code>if</code>/<code>elif</code> chains</td><td>Two-way and multiple-way selection</td></tr>
+          <tr><td>Conditional expressions <code>x if c else y</code></td><td>6</td><td>Selector expressions</td></tr>
+          <tr><td><code>match</code> statements</td><td>0</td><td>Multiple-way selection</td></tr>
+          <tr><td><code>for</code> loops</td><td>11</td><td>Counter-controlled and data-structure loops</td></tr>
+          <tr><td><code>while</code> loops</td><td>1</td><td>Logically controlled loops</td></tr>
+          <tr><td><code>break</code> / <code>continue</code></td><td>1 / 7</td><td>User-located exits</td></tr>
+          <tr><td>Loop <code>else</code> clauses</td><td>0</td><td>Counting loops (Python's optional <code>else</code>)</td></tr>
+          <tr><td>Comprehensions and generator expressions</td><td>8</td><td>Iteration over data structures</td></tr>
+          <tr><td>Generator functions (with <code>yield</code>)</td><td>1, with 3 <code>yield</code>s</td><td>Iteration over data structures</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="two-way">2c.2 Two-way selection and nesting</h2>
+    <h3>Design issues and Python's answers</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Design issue</th><th>Python's answer</th></tr></thead>
+        <tbody>
+          <tr><td>Form and type of the control expression</td><td>Any object, followed by a colon. "Any object can be tested for truth value, for use in an <code>if</code> or <code>while</code> condition": <code>None</code>, <code>False</code>, numeric zero and empty sequences and collections are false <span class="cite">(PSF, n.d.-c, Truth value testing)</span>. No parentheses are needed: <code>if_stmt ::= "if" assignment_expression ":" suite ...</code> <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td></tr>
+          <tr><td>How the then and else clauses are specified</td><td>Each clause is a suite: the indented statements on the following lines <span class="cite">(PSF, n.d.-j, §8)</span>. Leading whitespace "is used to compute the indentation level of the line, which in turn is used to determine the grouping of statements" <span class="cite">(PSF, n.d.-j, §2.1.8)</span>. There are no braces and no <code>end</code> keyword.</td></tr>
+          <tr><td>Meaning of nested selectors</td><td>The "dangling else" problem "is solved in Python by requiring nested if statements to be indented" <span class="cite">(PSF, n.d.-j, §8)</span>: an <code>else</code> belongs to the <code>if</code> in the same column, and a one-line form such as <code>if test1: if test2: print(x)</code> is illegal <span class="cite">(PSF, n.d.-j, §8)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In general, a dangling <code>else</code> makes nested conditionals ambiguous: in <code>if a then if b then s1 else s2</code>, <code>s2</code> could belong to either <code>if</code> <span class="cite">("Dangling else," n.d.)</span>. The Design FAQ adds that because Python has no begin/end brackets, "there cannot be a disagreement between grouping perceived by the parser and the human reader" <span class="cite">(PSF, n.d.-d, "Why does Python use indentation for grouping of statements?")</span>. The Extra below is the lecture's <code>sum</code>/<code>count</code> example: moving the <code>else</code> by one indentation level changes which <code>if</code> owns it.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>sum_, count = 0, 5
+
+result = "unset"
+if sum_ == 0:
+    if count == 0:
+        result = 0
+else:                      # same column as the outer if
+    result = 1
+print("else with outer if:", result)
+
+result = "unset"
+if sum_ == 0:
+    if count == 0:
+        result = 0
+    else:                  # same column as the inner if
+        result = 1
+print("else with inner if:", result)
+
+try:
+    compile("if a: if b: x = 1", "&lt;demo&gt;", "exec")
+except SyntaxError as e:
+    print("SyntaxError:", e.msg)
+
+x = -4
+y = x if x &gt; 0 else 2 * x  # selector expression
+print(y)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>else with outer if: unset
+else with inner if: 1
+SyntaxError: invalid syntax
+-8</code></pre>
+    </div>
+
+    <h3>Selector expressions</h3>
+    <p>Python's selector expression is the conditional expression <code>x if C else y</code>, which evaluates C first and then only one of the two branches; the <code>else</code> part is required by the grammar <span class="cite">(PSF, n.d.-j, §6.13)</span>. Python does not require both branches to have the same type, because its variables have no declared type (see 2a). See <a href="expressions.html#relational">2b</a> for its precedence.</p>
+
+    <h3>In the sample app</h3>
+    <p>Control expressions that are not Booleans: an empty string is false, so line 161 returns 0 for empty text, and line 196 skips content without text <span class="cite">(PSF, n.d.-c, Truth value testing)</span>:</p>
+<pre><code>def estimate_tokens(text: str) -&gt; int:
+    """Rough token estimator (conservative enough for budgeting)."""
+    if not text:
+        return 0
+    return max(1, len(text) // 4)</code></pre>
+    <p class="code-source">app.py, lines 159–163</p>
+    <p>A two-way <code>if</code>/<code>else</code> inside a <code>for</code> loop. The <code>else</code> is in the same column as <code>if page_text:</code>, so it belongs to that <code>if</code>:</p>
+<pre><code>                for page_num, page in enumerate(doc, start=1):
+                    page_text = page.get_text()
+                    if page_text:
+                        text += page_text
+                    else:
+                        logger.warning(f"Unable to extract text from page {page_num} of the PDF.")</code></pre>
+    <p class="code-source">app.py, lines 417–422</p>
+    <p>Nested selectors. The inner <code>if</code>/<code>elif</code> (lines 1011–1014) is indented under the outer <code>elif</code>, so it runs only when <code>usage_metrics is not None</code>; if no test is true, <code>total_tokens</code> keeps the value 0 from line 1004 <span class="cite">(PSF, n.d.-j, §8.1)</span>:</p>
+<pre><code>        total_tokens = 0
+    ...
+        if token_usage is not None and hasattr(token_usage, "total_tokens"):
+            total_tokens = token_usage.total_tokens
+        elif usage_metrics is not None:
+            if isinstance(usage_metrics, dict):
+                total_tokens = usage_metrics.get("total_tokens", 0)
+            elif hasattr(usage_metrics, "total_tokens"):
+                total_tokens = usage_metrics.total_tokens</code></pre>
+    <p class="code-source">app.py, lines 1004, 1008–1014</p>
+    <p>A selector expression that spans several lines, choosing the status message:</p>
+<pre><code>            status_message = (
+                "Credentials ready. Click Load Available Models."
+                if load_enabled
+                else "Enter OpenAI API key to load models."
+            )</code></pre>
+    <p class="code-source">app.py, lines 1190–1194</p>
+
+    <!-- ===================================================== -->
+    <h2 id="multi-way">2c.3 Multiple-way selection: if-elif and match</h2>
+    <h3>Concept</h3>
+    <p>A switch statement branches on any number of values of one expression, not just on true or false <span class="cite">("Switch statement," n.d.)</span>. In an unstructured switch, such as C's, control falls through into the next case unless the case ends with <code>break</code>; in a structured switch, control leaves the statement at the end of each case <span class="cite">("Switch statement," n.d.)</span>.</p>
+    <h3>Design issues and Python's answers</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Design issue</th><th><code>if</code> … <code>elif</code> … <code>else</code></th><th><code>match</code> (Python 3.10 and later)</th></tr></thead>
+        <tbody>
+          <tr><td>Form and type of the control expression</td><td>A separate test in every clause; any value, tested for truth <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td><td>One subject expression, evaluated once; any type <span class="cite">(PSF, n.d.-j, §8.6.1)</span>.</td></tr>
+          <tr><td>How the selectable segments are specified</td><td>Indented suites <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td><td>One indented block per <code>case</code> <span class="cite">(PSF, n.d.-j, §8.6)</span>.</td></tr>
+          <tr><td>Can more than one segment run?</td><td>No: the statement "selects exactly one of the suites" <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td><td>No: "Only the first pattern that matches gets executed" <span class="cite">(PSF, n.d.-k, §4.6)</span>. There is no fall-through and no <code>break</code> is needed.</td></tr>
+          <tr><td>How the case values are specified</td><td>Any Boolean condition, such as a range test <code>count &lt; 100</code>.</td><td>Patterns: literals, several literals joined with <code>|</code>, captures that bind names, sequence, mapping and class patterns, and an optional guard <code>if ...</code> <span class="cite">(PSF, n.d.-j, §8.6.2, §8.6.4)</span>.</td></tr>
+          <tr><td>Unrepresented values</td><td>The optional <code>else</code> suite runs; without it nothing happens <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td><td>The wildcard <code>case _:</code> "never fails to match"; "If no case matches, none of the branches is executed" <span class="cite">(PSF, n.d.-k, §4.6)</span>. Python does not check that the cases are exhaustive.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The tutorial calls <code>if … elif … elif …</code> "a substitute for the switch or case statements found in other languages"; <code>elif</code> "is short for 'else if', and is useful to avoid excessive indentation" <span class="cite">(PSF, n.d.-k, §4.1)</span>. <code>match</code> is "superficially similar to a switch statement in C, Java or JavaScript", but closer to pattern matching in Rust or Haskell <span class="cite">(PSF, n.d.-k, §4.6)</span>. For a very large number of choices, the Design FAQ suggests a dictionary that maps case values to functions, and says that imitating C's fall-through "is possible, much harder, and less needed" <span class="cite">(PSF, n.d.-d, "Why isn't there a switch or case statement in Python?")</span>.</p>
+    <h3>Implementation</h3>
+    <p>An optimising compiler may turn a switch into a branch table or a binary search, so that the branch is found with one calculation instead of a series of comparisons <span class="cite">("Switch statement," n.d.)</span>. Python's <code>if</code> statement, by definition, evaluates the tests "one by one until one is found to be true" <span class="cite">(PSF, n.d.-j, §8.1)</span>, and <code>match</code> tries each case block in turn <span class="cite">(PSF, n.d.-j, §8.6.1)</span>. A dictionary lookup is the Python way to jump directly to a choice <span class="cite">(PSF, n.d.-d, "Why isn't there a switch or case statement in Python?")</span>.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def visible_match(provider):
+    match provider:
+        case "azure":
+            return (True, False, False)
+        case "openai":
+            return (False, True, False)
+        case "groq":
+            return (False, False, True)
+        case _:                       # any other value
+            return (False, False, False)
+
+VISIBLE = {
+    "azure": (True, False, False),
+    "openai": (False, True, False),
+    "groq": (False, False, True),
+}
+
+for p in ["openai", "ollama"]:
+    print(p, visible_match(p), VISIBLE.get(p, (False, False, False)))
+
+match "ollama":                       # no case matches, no wildcard
+    case "azure":
+        print("azure")
+print("after match: nothing ran")
+
+count = 250
+if count &lt; 10:
+    bag = 1
+elif count &lt; 100:
+    bag = 2
+elif count &lt; 1000:
+    bag = 3
+else:
+    bag = 4
+print("bag", bag)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>openai (False, True, False) (False, True, False)
+ollama (False, False, False) (False, False, False)
+after match: nothing ran
+bag 3</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>The app never uses <code>match</code>; every multiple-way selection is an <code>if</code>/<code>elif</code> chain. In <code>update_provider_inputs()</code> there is no <code>else</code>, so for any other provider no suite runs and all three flags stay <code>False</code> from lines 1161–1163:</p>
+<pre><code>        azure_visibility = False
+        openai_visibility = False
+        groq_visibility = False
+
+        if provider == "azure":
             azure_visibility = True
         elif provider == "openai":
             openai_visibility = True
         elif provider == "groq":
             groq_visibility = True</code></pre>
-    <p class="code-source">app.py, lines 1165–1170</p>
+    <p class="code-source">app.py, lines 1161–1170</p>
+    <p>The chain that chooses the summarisation client has an <code>else</code> that handles unrepresented values by returning an error text:</p>
+<pre><code>        if MODEL_CHOICE == "azure":
+    ...
+        elif MODEL_CHOICE == "openai":
+    ...
+        elif MODEL_CHOICE == "groq":
+    ...
+        else:
+            return "Error: Invalid model choice. Please select 'azure', 'openai', or 'groq'."</code></pre>
+    <p class="code-source">app.py, lines 616, 630, 640, 651–652</p>
+    <p><code>get_model_token_limits()</code> writes a multiple-way selection as a series of separate <code>if</code> statements that each end in <code>return</code>. Order matters: the first true test wins, so a name containing both <code>"mini"</code> and <code>"70b"</code> gets the <code>"mini"</code> limits, and the last <code>return</code> acts as the default case:</p>
+<pre><code>    if model.startswith(("o1", "o3", "o4")):
+        return {"base": 2500, "advanced": 3500, "summary": 3000}
 
-    <h3>Loops</h3>
-    <p>A <code>for</code> loop with <code>continue</code> and an early <code>return</code>, inside the search tool:</p>
-<pre><code>        for row in ddg_results:
-            link = (row.get("link") or "").strip()
-            if not link or link in seen_links:
-                continue
-            seen_links.add(link)
-            combined.append(row)
-            if len(combined) &gt;= 5:
-                return combined</code></pre>
-    <p class="code-source">app.py, lines 564–571</p>
+    # Smaller/cheaper models
+    if "nano" in model:
+        return {"base": 800, "advanced": 1200, "summary": 1200}
+    if "mini" in model or "8b" in model:
+        # Tool-heavy multi-agent runs need more completion headroom than single-turn chat.
+        return {"base": 6000, "advanced": 8000, "summary": 2200}
 
-    <p>A <code>while</code> loop that polls the worker thread every 0.1 seconds:</p>
+    # Mid-size open models
+    if "32b" in model or "70b" in model:
+        return {"base": 2500, "advanced": 4000, "summary": 3000}
+
+    # Default for strong general models (e.g., gpt-4o class)
+    return {"base": 3000, "advanced": 5000, "summary": 3500}</code></pre>
+    <p class="code-source">app.py, lines 141–156</p>
+
+    <!-- ===================================================== -->
+    <h2 id="counter">2c.4 Counter-controlled loops</h2>
+    <h3>Concept</h3>
+    <p>A numeric (counting) loop iterates over a range of values from a start value to an end value, usually with an integer step; C's three-part <code>for</code> is in fact a condition-controlled loop that tests its condition before every pass <span class="cite">("Control flow," n.d.)</span>.</p>
+    <h3>Design issues and Python's answers</h3>
+    <p>Python has no C-style counting loop. Its <code>for</code> statement "iterates over the items of any sequence ... in the order that they appear", instead of giving the user control of "both the iteration step and halting condition (as C)" <span class="cite">(PSF, n.d.-k, §4.2)</span>. Counting is done by iterating over <code>range()</code>, which "generates arithmetic progressions" <span class="cite">(PSF, n.d.-k, §4.3)</span>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Design issue</th><th>Python's answer</th></tr></thead>
+        <tbody>
+          <tr><td>Type and scope of the loop variable</td><td>The loop variable is an ordinary name in the enclosing scope, assigned "using the standard rules for assignments". It is not local to the loop: "Names in the target list are not deleted when the loop is finished" <span class="cite">(PSF, n.d.-j, §8.3)</span>. <code>range()</code> arguments must be integers <span class="cite">(PSF, n.d.-c, Ranges)</span>.</td></tr>
+          <tr><td>Can the body change the loop variable or parameters, and does that affect control?</td><td>The body may assign to the loop variable, but it "will not affect the for-loop because i will be overwritten with the next index in the range" <span class="cite">(PSF, n.d.-j, §8.3)</span>.</td></tr>
+          <tr><td>Are the loop parameters evaluated once or every pass?</td><td>Once: the expression after <code>in</code> "is evaluated once; it should yield an iterable object" <span class="cite">(PSF, n.d.-j, §8.3)</span>. Changing <code>n</code> inside <code>for i in range(n)</code> has no effect.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A <code>range</code> object "will always take the same (small) amount of memory, no matter the size of the range it represents", because it stores only start, stop and step <span class="cite">(PSF, n.d.-c, Ranges)</span>. A <code>for</code> loop can also have an optional <code>else</code> clause, which runs when the items are used up but not after a <code>break</code> <span class="cite">(PSF, n.d.-j, §8.3)</span>; see <a href="#user-exits">2c.6</a>. The last part of the Extra rewrites the lecture's complicated C <code>for</code> loop as a Python <code>while</code> loop, with the same steps in the same order.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>n = 3
+for i in range(n):
+    print(i, end=" ")
+    n = 10        # range(n) was already evaluated
+    i = 99        # replaced by the next item
+print("| after the loop i =", i)
+
+print(len(range(0, 10**12, 2)))   # no list of 5 * 10**11 items is built
+try:
+    range(0, 1, 0.1)
+except TypeError as e:
+    print("TypeError:", e)
+
+# The lecture's C loop, written with while
+count1, count2 = 0, 1.0
+while count1 &lt;= 10 and count2 &lt;= 100.0:
+    count1 += 1
+    total = count1 + count2
+    count2 *= 2.5
+print(count1, count2, total)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>0 1 2 | after the loop i = 99
+500000000000
+TypeError: 'float' object cannot be interpreted as an integer
+6 244.140625 103.65625</code></pre>
+    </div>
+    <p>After the last pass <code>i</code> is still <code>99</code>: the reassignment only lasts until the next item, and the name survives the loop <span class="cite">(PSF, n.d.-j, §8.3)</span>. <code>range(0, 1, 0.1)</code> is rejected because range arguments must be integers <span class="cite">(PSF, n.d.-c, Ranges)</span>.</p>
+    <h3>In the sample app</h3>
+    <p>The app never calls <code>range()</code>. Where it needs a counter, it uses <code>enumerate()</code>, whose iterator "returns a tuple containing a count (from start which defaults to 0) and the values obtained from iterating over iterable" <span class="cite">(PSF, n.d.-b, enumerate)</span>. Here <code>start=1</code> makes <code>page_num</code> count PDF pages from 1, and the count is used in the warning message:</p>
+<pre><code>                for page_num, page in enumerate(doc, start=1):
+                    page_text = page.get_text()
+                    if page_text:
+                        text += page_text
+                    else:
+                        logger.warning(f"Unable to extract text from page {page_num} of the PDF.")</code></pre>
+    <p class="code-source">app.py, lines 417–422</p>
+
+    <!-- ===================================================== -->
+    <h2 id="logical">2c.5 Logically controlled loops</h2>
+    <h3>Concept</h3>
+    <p>A condition-controlled loop repeats until a condition changes. A pretest loop tests at the start, so its body may be skipped completely; a posttest loop tests at the end, so its body always runs at least once <span class="cite">("Control flow," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Pretest only:</strong> <code>while</code> "repeatedly tests the expression and, if it is true, executes the first suite"; the expression may already be false "the first time it is tested" <span class="cite">(PSF, n.d.-j, §8.2)</span>. The control expression is any object tested for truth, as for <code>if</code> <span class="cite">(PSF, n.d.-c, Truth value testing)</span>.</li>
+      <li><strong>Separate statement:</strong> <code>while</code> is a statement of its own, not a special case of <code>for</code> <span class="cite">(PSF, n.d.-j, §8)</span>.</li>
+      <li><strong>No posttest loop:</strong> the compound statements are <code>if</code>, <code>while</code>, <code>for</code>, <code>try</code>, <code>with</code>, <code>match</code> and definitions <span class="cite">(PSF, n.d.-j, §8)</span>; there is no <code>do ... while</code>. PEP 315 proposed a <code>do</code> clause and was rejected; it advises users "to use the while-True form with an inner if-break when a do-while loop would have been appropriate" <span class="cite">(Hettinger &amp; Carroll, 2003)</span>.</li>
+      <li><strong>No branch into the body:</strong> with no <code>goto</code>, a loop body can only be entered from its header <span class="cite">(PSF, n.d.-d, "Why is there no goto?")</span>.</li>
+    </ul>
+    <h3>Repetition by recursion</h3>
+    <p>Functional languages such as Haskell and Scheme express both recursive and iterative processes with tail-recursive procedures instead of loop statements <span class="cite">("Control flow," n.d.)</span>. Python allows recursion, but each call uses a level of a limited stack: <code>RecursionError</code> "is raised when the interpreter detects that the maximum recursion depth (see <code>sys.getrecursionlimit()</code>) is exceeded" <span class="cite">(PSF, n.d.-a, RecursionError)</span>. So recursion can replace a short loop, but not a long one.</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>replies = iter(["", "", "report ready"])
+while True:                 # posttest: the body runs at least once
+    reply = next(replies)
+    print("poll:", repr(reply))
+    if reply:
+        break
+
+def total(n):               # repetition by recursion
+    return 0 if n == 0 else n + total(n - 1)
+
+print(total(100))
+try:
+    total(100_000)
+except RecursionError as e:
+    print("RecursionError:", e)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>poll: ''
+poll: ''
+poll: 'report ready'
+5050
+RecursionError: maximum recursion depth exceeded</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>The only <code>while</code> loop is a pretest loop that polls the background thread that runs the crew. If the crew has already finished when the test is first made, the body never runs and control goes straight to line 775. Each pass sends any new log text to the page and then sleeps for 0.1 seconds:</p>
 <pre><code>    while kickoff_thread.is_alive():
         # Read new output from mystdout
         new_output = mystdout.getvalue()
@@ -65,11 +360,222 @@
             verbose_output = new_output
             clean_verbose = ansi_escape.sub('', verbose_output)
             yield result_output, clean_verbose, stats_output
-        time.sleep(0.1)</code></pre>
-    <p class="code-source">app.py, lines 765–772</p>
+        time.sleep(0.1)
 
-    <h3>Error handling</h3>
-<pre><code>        try:
+    # Once done, get final result
+    kickoff_thread.join()</code></pre>
+    <p class="code-source">app.py, lines 765–775</p>
+
+    <!-- ===================================================== -->
+    <h2 id="user-exits">2c.6 User-located exits: break and continue</h2>
+    <h3>In Python</h3>
+    <ul>
+      <li><code>break</code> "terminates the nearest enclosing loop, skipping the optional else clause if the loop has one"; after a <code>break</code> the <code>for</code> loop variable "keeps its current value" <span class="cite">(PSF, n.d.-j, §7.9)</span>.</li>
+      <li><code>continue</code> "continues with the next cycle of the nearest enclosing loop" <span class="cite">(PSF, n.d.-j, §7.10)</span>.</li>
+      <li>Both may appear only inside a <code>for</code> or <code>while</code> loop. Each statement is just its keyword (<code>break_stmt ::= "break"</code>), so a conditional exit is written as an <code>if</code> whose suite holds the <code>break</code> or <code>continue</code> <span class="cite">(PSF, n.d.-j, §7.9, §7.10)</span>. If they leave a <code>try</code> with a <code>finally</code> clause, the <code>finally</code> clause runs first <span class="cite">(PSF, n.d.-j, §7.9, §7.10)</span>.</li>
+      <li><strong>No labels:</strong> "In Python currently, break and continue can apply only to the innermost enclosing loop" <span class="cite">(Chisholm, 2007)</span>. PEP 3136 proposed labelled <code>break</code> and <code>continue</code> and was rejected <span class="cite">(Chisholm, 2007)</span>. To leave several loops at once, Python code uses a flag variable checked after the inner loop <span class="cite">(Chisholm, 2007)</span>, or puts the loops in a function and uses <code>return</code> <span class="cite">(PSF, n.d.-j, §7.6)</span>.</li>
+      <li><strong>Loop <code>else</code>:</strong> "a loop's else clause runs when no break occurs", which suits search loops <span class="cite">(PSF, n.d.-k, §4.4)</span>.</li>
+    </ul>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>values = [300, 200, -5, 400]
+
+total = 0
+for v in values:
+    if v &lt; 0:
+        continue            # skip this pass
+    total += v
+print("continue:", total)
+
+total = 0
+for v in values:
+    if v &lt; 0:
+        break               # leave the loop
+    total += v
+print("break:", total)
+
+def first_over(matrix, limit):
+    running = 0
+    for r, row in enumerate(matrix):
+        for c, x in enumerate(row):
+            running += x
+            if running &gt; limit:
+                return r, c     # leaves both loops
+    return None
+
+print("return:", first_over([[400, 500], [300, 100]], 1000))
+
+for n in [9, 15, 21]:
+    if n % 2 == 0:
+        print("even number found")
+        break
+else:                       # runs only if no break happened
+    print("for-else: no even number")</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>continue: 900
+break: 500
+return: (1, 0)
+for-else: no even number</code></pre>
+    </div>
+    <p>The first two loops are the lecture's <code>continue</code> and <code>break</code> example in Python: the negative value is skipped by <code>continue</code> but ends the loop with <code>break</code>.</p>
+    <h3>In the sample app</h3>
+    <p><code>continue</code> as a filter: the line-cleaning loop skips empty lines and lines that look like page decoration, and counts what it drops:</p>
+<pre><code>    for raw_line in working.splitlines():
+        line = raw_line.rstrip()
+        stripped = line.strip()
+        lower = stripped.lower()
+
+        if not stripped:
+            continue
+        if any(p in lower for p in drop_contains):
+            dropped += 1
+            continue
+
+        links = len(link_re.findall(stripped))
+        plain = plain_without_links(stripped)
+        if links &gt;= 3 and len(plain) &lt; 30:
+            dropped += 1
+            continue
+        if ("unavatar.io" in lower or "dicebear.com" in lower) and "[![" in lower:
+            testimonial_cards_seen += 1
+            if testimonial_cards_seen &gt; 10:
+                dropped += 1
+                continue
+
+        kept_lines.append(line)</code></pre>
+    <p class="code-source">app.py, lines 324–346</p>
+    <p>The app's only <code>break</code> stops reading Bing results once enough have been collected. It is the last statement of the body, so it is a mid-loop exit chosen by the programmer:</p>
+<pre><code>            for item in soup.select("li.b_algo"):
+                a_tag = item.select_one("h2 a")
+                if not a_tag:
+                    continue
+                href = (a_tag.get("href") or "").strip()
+                if not href:
+                    continue
+                title = a_tag.get_text(" ", strip=True)
+                snippet_tag = item.select_one(".b_caption p")
+                snippet = snippet_tag.get_text(" ", strip=True) if snippet_tag else ""
+                out.append(
+                    {
+                        "title": title,
+                        "snippet": snippet,
+                        "link": _decode_bing_redirect_url(href),
+                    }
+                )
+                if len(out) &gt;= max_results:
+                    break
+            return out</code></pre>
+    <p class="code-source">app.py, lines 518–537</p>
+    <p>Leaving two loops at once. The search tool <code>search_results()</code> loops over three query strings, and for each one over its results. When five links are collected, <code>return</code> (line 571) leaves both loops and the whole function, which Python's unlabelled <code>break</code> cannot do (see the <a href="#pitfall">pitfall</a>):</p>
+<pre><code>    for candidate in candidates:
+    ...
+        if not ddg_results:
+            ddg_results = _bing_fallback_search(candidate, max_results=5)
+
+        for row in ddg_results:
+            link = (row.get("link") or "").strip()
+            if not link or link in seen_links:
+                continue
+            seen_links.add(link)
+            combined.append(row)
+            if len(combined) &gt;= 5:
+                return combined
+
+    return combined</code></pre>
+    <p class="code-source">app.py, lines 546, 561–573</p>
+
+    <!-- ===================================================== -->
+    <h2 id="data-iteration">2c.7 Iteration over data structures</h2>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Every <code>for</code> loop is data-driven.</strong> "Behind the scenes, the for statement calls <code>iter()</code> on the container object", which returns an iterator whose <code>__next__()</code> method gives the elements one at a time; when there are no more, it raises <code>StopIteration</code>, "which tells the for loop to terminate" <span class="cite">(PSF, n.d.-k, §9.8)</span>.</li>
+      <li><strong>Iterables:</strong> all sequences (<code>list</code>, <code>str</code>, <code>tuple</code>), and also <code>dict</code>, file objects and any class with an <code>__iter__()</code> method <span class="cite">(PSF, n.d.-e, iterable)</span>. A user-defined class takes part by defining <code>__iter__()</code> and <code>__next__()</code> <span class="cite">(PSF, n.d.-k, §9.8)</span>.</li>
+      <li><strong>Generators:</strong> a generator is written "like regular functions but use the <code>yield</code> statement whenever they want to return data"; each time the next value is requested, "the generator resumes where it left off" <span class="cite">(PSF, n.d.-k, §9.9)</span>. A generator function returns a generator iterator that can be used in a <code>for</code> loop <span class="cite">(PSF, n.d.-e, generator)</span>.</li>
+      <li><strong>Helpers:</strong> <code>enumerate()</code> gives an index with each item, <code>zip()</code> pairs items of several sequences, and <code>dict.items()</code> gives keys with values <span class="cite">(PSF, n.d.-k, §5.6)</span>.</li>
+    </ul>
+    <p>The Extra steps an iterator by hand, then runs the lecture's Fibonacci generator in Python:</p>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>agents = ["researcher", "writer"]
+it = iter(agents)
+print(next(it), next(it))
+try:
+    next(it)
+except StopIteration:
+    print("StopIteration: the for loop would stop here")
+
+def fibonacci(last):
+    first, second = 1, 1
+    while first &lt;= last:
+        yield first
+        first, second = second, first + second
+
+for num in fibonacci(100):
+    print(num, end=" ")
+print()
+gen = fibonacci(100)
+print(type(gen).__name__, next(gen), next(gen), next(gen))</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>researcher writer
+StopIteration: the for loop would stop here
+1 1 2 3 5 8 13 21 34 55 89 
+generator 1 1 2</code></pre>
+    </div>
+    <h3>In the sample app</h3>
+    <p>Loops over a list literal (event wiring for five input boxes) and over a list of strings:</p>
+<pre><code>    for input_component in [
+        azure_openai_key_input,
+        azure_api_base_input,
+        azure_api_version_input,
+        openai_api_key_input,
+        groq_api_key_input,
+    ]:
+        input_component.change(</code></pre>
+    <p class="code-source">app.py, lines 1315–1322</p>
+    <p>Nested <code>for</code> loops over objects from the OpenAI response. <code>or []</code> gives an empty list when an attribute is missing, so the loop simply runs zero times instead of failing on <code>None</code> <span class="cite">(PSF, n.d.-j, §6.11)</span>:</p>
+<pre><code>    for item in (getattr(response, "output", None) or []):
+        for content in (getattr(item, "content", None) or []):
+            maybe_text = getattr(content, "text", None)
+            if maybe_text:
+                chunks.append(maybe_text)
+    return "\n".join(chunks).strip()</code></pre>
+    <p class="code-source">app.py, lines 193–198</p>
+    <p>A generator function. <code>capture_verbose_output()</code> contains <code>yield</code> (lines 760, 771 and 781), so calling it returns a generator <span class="cite">(PSF, n.d.-e, generator)</span>. It is given to the Start button as its event handler; Gradio accepts a generator in place of a regular function and shows each yielded value as it arrives <span class="cite">(Gradio, n.d.-c)</span>. That is how the agents' log appears on the page while the crew is still running:</p>
+<pre><code>def capture_verbose_output(
+    ...
+    yield result_output, verbose_output, stats_output
+    ...
+    while kickoff_thread.is_alive():
+    ...
+            yield result_output, clean_verbose, stats_output
+    ...
+    yield result_output, clean_verbose, stats_output</code></pre>
+    <p class="code-source">app.py, lines 710, 760, 765, 771, 781</p>
+<pre><code>    submit_button.click(
+        fn=capture_verbose_output,</code></pre>
+    <p class="code-source">app.py, lines 1355–1356</p>
+
+    <!-- ===================================================== -->
+    <h2 id="in-the-app">2c.8 Summary for the sample app</h2>
+    <p>The coverage map asks for at least one selection, one loop and one error-handling block. Lecture 8 does not cover exception handling, so the last row only names the block and the rule it follows.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>Where in app.py</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>Two-way selection</td><td><code>fetch_content()</code>, lines 419–422</td><td><code>if</code>/<code>else</code> on the truth value of a string (2c.2)</td></tr>
+          <tr><td>Nested selection</td><td><code>kickoff_crew()</code>, lines 1008–1014</td><td>An <code>if</code>/<code>elif</code> nested in an <code>elif</code>; indentation decides ownership (2c.2)</td></tr>
+          <tr><td>Multiple-way selection</td><td><code>update_provider_inputs()</code>, lines 1165–1170; summariser, lines 616–652</td><td><code>if</code>/<code>elif</code> chains with and without a default <code>else</code> (2c.3)</td></tr>
+          <tr><td>Counting loop</td><td><code>fetch_content()</code>, lines 417–422</td><td><code>for</code> with <code>enumerate(doc, start=1)</code> (2c.4)</td></tr>
+          <tr><td>Logically controlled loop</td><td><code>capture_verbose_output()</code>, lines 765–772</td><td>Pretest <code>while</code> that polls a thread (2c.5)</td></tr>
+          <tr><td>User-located exits</td><td><code>_clean_extracted_content()</code>, lines 324–346; <code>search_results()</code>, lines 518–537, 564–571</td><td><code>continue</code>, <code>break</code>, and <code>return</code> out of two loops (2c.6)</td></tr>
+          <tr><td>Iteration over data structures</td><td><code>extract_responses_text()</code>, lines 193–198; lines 1315–1322; generator at lines 710–781</td><td><code>for</code> over iterables; a generator consumed by Gradio (2c.7)</td></tr>
+          <tr><td>Error-handling block (coverage map)</td><td><code>search_results()</code>, lines 548–559</td><td><code>try</code>/<code>except Exception</code>: if the search fails, the handler logs the error and execution "continues normally after the entire try statement" <span class="cite">(PSF, n.d.-j, §8.4.1)</span>, so line 561 can try the Bing fallback.</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code>    for candidate in candidates:
+        ddg_results: list[dict] = []
+        try:
             results = DDGS().text(candidate, max_results=5, timelimit='m')
             ddg_results = [
                 {
@@ -84,40 +590,113 @@
 
         if not ddg_results:
             ddg_results = _bing_fallback_search(candidate, max_results=5)</code></pre>
-    <p class="code-source">app.py, lines 548–562</p>
+    <p class="code-source">app.py, lines 546–562</p>
 
-    <p class="todo">Explain each structure. Other examples to mention: the if/elif/else chain on MODEL_CHOICE (lines 616–652), the guard clauses that return early (lines 808–811), the outer for loop over search candidates (lines 546–573), the list comprehension (lines 550–557), the try/finally with a nested try/except (lines 734–750), and the try/except around the whole run in kickoff_crew (lines 797 and 1043–1045).</p>
+    <!-- ===================================================== -->
+    <h2 id="alternatives">2c.9 Alternatives in Python</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>Alternatives</th><th>When to use each</th></tr></thead>
+        <tbody>
+          <tr><td>Choose between two things</td><td><code>if</code> statement; conditional expression</td><td>A conditional expression when the result is one value used inside another expression (line 1190) <span class="cite">(PSF, n.d.-j, §6.13)</span>; an <code>if</code> statement when a branch needs several statements (lines 419–422) <span class="cite">(PSF, n.d.-j, §8.1)</span>.</td></tr>
+          <tr><td>Choose among many</td><td><code>if</code>/<code>elif</code>; <code>match</code>; dictionary lookup</td><td><code>if</code>/<code>elif</code> when the tests are different conditions or ranges <span class="cite">(PSF, n.d.-k, §4.1)</span>; <code>match</code> when one value is compared with several constants or shapes <span class="cite">(PSF, n.d.-k, §4.1, §4.6)</span>; a dictionary for a very large number of fixed choices <span class="cite">(PSF, n.d.-d, "Why isn't there a switch or case statement in Python?")</span>. Lines 1165–1170 compare one value with constants, so <code>match</code> or a dictionary would also fit (Extra in 2c.3).</td></tr>
+          <tr><td>Repeat a known number of times</td><td><code>for i in range(n)</code>; <code>for i, x in enumerate(seq)</code>; <code>while</code> with a counter</td><td><code>range()</code> for a plain count <span class="cite">(PSF, n.d.-k, §4.3)</span>; <code>enumerate()</code> when the items and their positions are both needed, as at line 417 <span class="cite">(PSF, n.d.-k, §4.3, §5.6)</span>; a <code>while</code> counter only when the step changes inside the loop, because the programmer must update it by hand.</td></tr>
+          <tr><td>Repeat until a condition</td><td><code>while cond:</code>; <code>while True:</code> with <code>if ...: break</code></td><td>Pretest <code>while</code> when the body may run zero times (line 765) <span class="cite">(PSF, n.d.-j, §8.2)</span>; <code>while True</code> plus <code>break</code> when the body must run at least once <span class="cite">(Hettinger &amp; Carroll, 2003)</span>.</td></tr>
+          <tr><td>Leave nested loops</td><td>Flag variable; <code>return</code> from a function; loop <code>else</code></td><td><code>return</code> when the loops are the end of a function, as at line 571 <span class="cite">(PSF, n.d.-j, §7.6)</span>; a flag when work must continue after the loops <span class="cite">(Chisholm, 2007)</span>; loop <code>else</code> for "not found" handling <span class="cite">(PSF, n.d.-k, §4.4)</span>.</td></tr>
+          <tr><td>Build or test a collection</td><td><code>for</code> loop with <code>append()</code>; comprehension; <code>any()</code></td><td>A list comprehension is "a concise way to create lists" (lines 550–557) <span class="cite">(PSF, n.d.-k, §5.1.3)</span>; <code>any()</code> replaces a search loop with <code>break</code> (line 331) <span class="cite">(PSF, n.d.-b, any)</span>; a plain loop when each pass has several steps or side effects (lines 324–346).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>results = [{"title": "A", "href": "https://a.org"}, {"title": "B", "href": ""}]
 
-    <h2 id="alternatives">2c.2 Alternatives in Python</h2>
-    <p class="todo">Compare if/elif vs match vs dictionary dispatch; for vs while vs comprehensions; try/except/else/finally vs context managers (with). Short example of each and when to use it.</p>
+links = []                              # for loop with append
+for r in results:
+    links.append(r["href"])
 
-    <h2 id="evaluation">2c.3 Evaluation</h2>
+links2 = [r["href"] for r in results]   # list comprehension
+print(links == links2, links2)
+
+found = False                           # loop with a flag
+for r in results:
+    if not r["href"]:
+        found = True
+        break
+print(found, any(not r["href"] for r in results))   # any()
+
+i = 0                                   # counting with while
+while i &lt; len(results):
+    i += 1
+print(i, [k for k, _ in enumerate(results, start=1)])</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>True ['https://a.org', '']
+True True
+2 [1, 2]</code></pre>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="evaluation">2c.10 Evaluation</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
         <tbody>
-          <tr><td>Readability</td><td>TODO</td></tr>
-          <tr><td>Writability</td><td>TODO</td></tr>
-          <tr><td>Reliability</td><td>TODO</td></tr>
-          <tr><td>Cost</td><td>TODO</td></tr>
+          <tr><td>Readability</td><td>Good: indentation is the syntax, so the grouping the reader sees is the grouping the parser uses and the dangling <code>else</code> cannot occur <span class="cite">(PSF, n.d.-d, "Why does Python use indentation for grouping of statements?")</span>; <span class="cite">(PSF, n.d.-j, §8)</span>. There is no <code>goto</code> <span class="cite">(PSF, n.d.-d, "Why is there no goto?")</span>, <code>elif</code> keeps chains flat <span class="cite">(PSF, n.d.-k, §4.1)</span>, and <code>for x in items</code> names what is being visited. Weaker: the loop <code>else</code> is easy to misread as belonging to an <code>if</code>; the tutorial has to point out "the else clause belongs to the for loop, not the if statement" <span class="cite">(PSF, n.d.-k, §4.4)</span>. Long chains such as lines 616–652 need scrolling to see which <code>elif</code> is which.</td></tr>
+          <tr><td>Writability</td><td>Good: one <code>for</code> statement works on lists, strings, dictionaries, files and generators <span class="cite">(PSF, n.d.-k, §9.8)</span>; generators are as easy to write as functions <span class="cite">(PSF, n.d.-k, §9.9)</span>; comprehensions and <code>any()</code> shorten common loops. Weaker: there is no <code>do-while</code> and no labelled <code>break</code>, so programmers must use idioms (<code>while True</code>/<code>break</code>, flags, <code>return</code>) <span class="cite">(Hettinger &amp; Carroll, 2003; Chisholm, 2007)</span>.</td></tr>
+          <tr><td>Reliability</td><td>Good: no fall-through between <code>match</code> cases and exactly one <code>if</code> suite runs <span class="cite">(PSF, n.d.-k, §4.6; PSF, n.d.-j, §8.1)</span>; changing the loop variable cannot break a <code>for</code> loop <span class="cite">(PSF, n.d.-j, §8.3)</span>. Weaker: an unlabelled <code>break</code> leaves only the innermost loop (<a href="#pitfall">2c.11</a>); <code>match</code> and <code>if</code>/<code>elif</code> without a default silently do nothing for unexpected values <span class="cite">(PSF, n.d.-k, §4.6)</span>, so a misspelt provider name at line 1165 would just hide all inputs; any object can be a condition, so a wrong type such as <code>None</code> is not reported <span class="cite">(PSF, n.d.-c, Truth value testing)</span>.</td></tr>
+          <tr><td>Cost</td><td><code>if</code>/<code>elif</code> and <code>match</code> test one case after another <span class="cite">(PSF, n.d.-j, §8.1, §8.6.1)</span>, where a compiled switch can use a branch table <span class="cite">("Switch statement," n.d.)</span>; a dictionary lookup is the Python alternative <span class="cite">(PSF, n.d.-d, "Why isn't there a switch or case statement in Python?")</span>. <code>range</code> objects and generators produce items on demand instead of building a list, which saves memory <span class="cite">(PSF, n.d.-c, Ranges; PSF, n.d.-k, §4.3, §9.9)</span>. Recursion is limited by the maximum recursion depth <span class="cite">(PSF, n.d.-a, RecursionError)</span>. In the app, the polling loop at line 765 wakes up ten times a second even when nothing changes (<code>time.sleep(0.1)</code>, line 772).</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2 id="pitfall">2c.4 Pitfall</h2>
-    <p>The app silently ignores some errors. When the worker thread cleans up its event loop, any exception is caught and dropped:</p>
-<pre><code>        finally:
-            try:
-                loop.run_until_complete(loop.shutdown_asyncgens())
-            except Exception:
-                pass
-            loop.close()</code></pre>
-    <p class="code-source">app.py, lines 745–750</p>
-    <p class="todo">Explain why except Exception: pass hides real problems, and that kickoff_crew returns errors as normal text (lines 1043–1045) instead of raising them, so the caller cannot tell an error message from a report.</p>
+    <!-- ===================================================== -->
+    <h2 id="pitfall">2c.11 Pitfall</h2>
+    <h3><code>break</code> leaves only the innermost loop</h3>
+    <p>In the search tool the stopping test is inside the inner loop. The app uses <code>return</code>, which leaves both loops. A programmer who "tidies" line 571 into <code>break</code>, expecting the search to stop, changes the behaviour: <code>break</code> "terminates the nearest enclosing loop" only <span class="cite">(PSF, n.d.-j, §7.9)</span>, and Python has no labelled <code>break</code> to name the outer loop <span class="cite">(Chisholm, 2007)</span>. The outer <code>for candidate in candidates</code> loop then goes on to the next query, makes another web search, adds one more link, breaks again, and so on.</p>
+<pre><code>        for row in ddg_results:
+            link = (row.get("link") or "").strip()
+            if not link or link in seen_links:
+                continue
+            seen_links.add(link)
+            combined.append(row)
+            if len(combined) &gt;= 5:
+                return combined
+
+    return combined</code></pre>
+    <p class="code-source">app.py, lines 564–573</p>
+    <p>The Extra copies the structure of lines 542–573 with fixed results instead of the network. With <code>return</code> it stops after one search with 5 links; with <code>break</code> it runs all 3 searches and returns 7 links, more than the 5 the function is meant to return:</p>
     <div class="extra">
       <span class="label">Extra (not from sample app)</span>
-      <p class="todo">Add a runnable snippet from extras/pitfalls/, e.g. a bare except that swallows a real error, with an explanation.</p>
+<pre><code># Simulates app.py lines 542-573 without the network.
+FAKE_RESULTS = {
+    "crewai": ["l1", "l2", "l3", "l4", "l5", "l6"],
+    "crewai official": ["l1", "l7", "l8"],
+    "crewai github": ["l9", "l10"],
+}
+
+def search(use_return):
+    combined, seen, searched = [], set(), []
+    for candidate in ["crewai", "crewai official", "crewai github"]:
+        searched.append(candidate)           # one web search per candidate
+        for link in FAKE_RESULTS[candidate]:
+            if not link or link in seen:
+                continue
+            seen.add(link)
+            combined.append(link)
+            if len(combined) &gt;= 5:
+                if use_return:
+                    return combined, searched   # as in app.py line 571
+                break                           # leaves only the inner loop
+    return combined, searched
+
+for use_return in (True, False):
+    combined, searched = search(use_return)
+    print("return" if use_return else "break ", len(combined), len(searched), combined)</code></pre>
+      <p class="code-source">Output (Python 3.13):</p>
+<pre><code>return 5 1 ['l1', 'l2', 'l3', 'l4', 'l5']
+break  7 3 ['l1', 'l2', 'l3', 'l4', 'l5', 'l7', 'l9']</code></pre>
     </div>
+    <p>No error is raised, so the mistake is easy to miss: the agent simply gets more links and the app makes extra web requests. PEP 3136 describes the same problem: imitating a labelled <code>break</code> with flags is "error-prone" <span class="cite">(Chisholm, 2007)</span>.</p>
 
     <nav class="pager" aria-label="Page navigation">
       <a href="expressions.html">&larr; 2b Expressions &amp; Assignment</a>
