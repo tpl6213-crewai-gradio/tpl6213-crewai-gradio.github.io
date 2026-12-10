@@ -30,12 +30,54 @@
 
   <main id="content">
     <h1>2d Subprograms</h1>
-    <p class="lead">Lecture 9. Owner: TODO (member name)</p>
+    <p class="lead">Lecture 9, applied to Python and to the sample app. Owner: TODO (member name)</p>
 
-    <p class="note">All code on this page is quoted from <code>app.py</code> at commit <code>f8a78a9</code> of the sample app (CrewAI Multiagent Research Tool). Line numbers refer to that commit.</p>
+    <p class="note">The topics and their order follow Lecture 9 <span class="cite">(FIST, n.d.-d)</span>. The explanations come from the official Python 3.11 documentation <strong>(PSF, n.d.-x, §…)</strong> and, for general programming-language terms that the Python documentation does not define, Wikipedia. <strong>app.py, line N</strong> is the sample app (CrewAI Multiagent Research Tool) at commit <code>f8a78a9</code>. Full entries are on the <a href="references.html">References</a> page. Code marked <strong>Extra</strong> was written by us to show a point and was run with Python 3.13; the files are in <code>extras/subprograms/</code>.</p>
 
-    <h2 id="in-the-app">2d.1 In the sample app</h2>
-    <p>A function with two parameters and a return value. It takes <code>text</code> and <code>max_tokens</code> and returns the shortened text:</p>
+    <p>Contents: <a href="#fundamentals">2d.1 Fundamentals of subprograms</a> · <a href="#design-issues">2d.2 Design issues for subprograms</a> · <a href="#local-env">2d.3 Local referencing environments</a> · <a href="#passing">2d.4 Parameter-passing methods</a> · <a href="#indirect">2d.5 Calling subprograms indirectly</a> · <a href="#functions">2d.6 Design issues for functions</a> · <a href="#overloading">2d.7 Overloading, operators and generics</a> · <a href="#in-the-app">2d.8 Summary for the sample app</a> · <a href="#alternatives">2d.9 Alternatives</a> · <a href="#evaluation">2d.10 Evaluation</a> · <a href="#pitfall">2d.11 Pitfall</a></p>
+
+    <!-- ===================================================== -->
+    <h2 id="fundamentals">2d.1 Fundamentals of subprograms</h2>
+    <h3>Concept</h3>
+    <p>A function, also called a procedure, method, subroutine, routine or subprogram, is "a callable unit of software logic that has a well-formed interface and behavior and can be invoked multiple times" <span class="cite">("Function (computer programming)," n.d.)</span>. Its main purpose is to break a large problem into smaller pieces that get meaningful names of their own and can be reused <span class="cite">("Function (computer programming)," n.d.)</span>. Some languages use different syntax for a callable that returns a value and one that does not; in Python the difference is only whether the body returns a value <span class="cite">("Function (computer programming)," n.d.)</span>.</p>
+
+    <h3>The three rules of a call, in Python</h3>
+    <ul>
+      <li><strong>Single entry point.</strong> A <code>def</code> does not run the body; "this gets executed only when the function is called" <span class="cite">(PSF, n.d.-j, §8.7)</span>. At a call, the function's code block is executed and "the first thing the code block will do is bind the formal parameters to the arguments" <span class="cite">(PSF, n.d.-j, §6.3.4)</span>, so the body is always entered at its top.</li>
+      <li><strong>The caller waits.</strong> A call is an expression: "A call always returns some value, possibly <code>None</code>, unless it raises an exception" <span class="cite">(PSF, n.d.-j, §6.3.4)</span>, so the caller cannot go on until the value is there.</li>
+      <li><strong>Control returns to the caller.</strong> "<code>return</code> leaves the current function call with the expression list (or <code>None</code>) as return value" <span class="cite">(PSF, n.d.-j, §7.6)</span>.</li>
+      <li><strong>An exception to the rules: generators.</strong> A function that contains <code>yield</code> is a generator function; calling it "always returns an iterator object which can be used to execute the body of the function", and each <code>__next__()</code> call runs the body until the next <code>yield</code> <span class="cite">(PSF, n.d.-j, §3.2.8.3)</span>. The sample app's <code>capture_verbose_output()</code> is one (<a href="#functions">2d.6</a>).</li>
+    </ul>
+
+    <h3>Procedures and functions</h3>
+    <p>Python has only functions. The tutorial admits that a function without <code>return</code> looks like a procedure, but "even functions without a <code>return</code> statement do return a value", namely <code>None</code> <span class="cite">(PSF, n.d.-k, §4.7)</span>. In the app, <code>launch_app()</code> is used as a procedure: its return annotation is <code>None</code> and it has no <code>return</code> statement:</p>
+<pre><code>def launch_app(debug_mode: bool = False) -&gt; None:
+    """Launch Gradio app with optional debug settings."""
+    demo.launch(
+        css=APP_CSS,
+        ssr_mode=False,
+        debug=debug_mode,
+        show_error=debug_mode,
+    )</code></pre>
+    <p class="code-source">app.py, lines 1379–1386</p>
+
+    <h3>The vocabulary of subprograms in Python</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Lecture term</th><th>In Python</th></tr></thead>
+        <tbody>
+          <tr><td>Definition</td><td>The <code>def</code> statement. "A function definition is an executable statement. Its execution binds the function name in the current local namespace to a function object" <span class="cite">(PSF, n.d.-j, §8.7)</span>.</td></tr>
+          <tr><td>Call</td><td>A call expression, <code>primary "(" [argument_list] ")"</code>; it "calls a callable object (e.g., a function) with a possibly empty series of arguments" <span class="cite">(PSF, n.d.-j, §6.3.4)</span>.</td></tr>
+          <tr><td>Header</td><td>The first line of the definition: <code>def</code>, the function name, the parenthesised parameter list, an optional <code>-&gt;</code> annotation and a colon <span class="cite">(PSF, n.d.-j, §8.7)</span>.</td></tr>
+          <tr><td>Parameter profile</td><td>The parameter list: the number, order and kinds of the parameters (positional-or-keyword, positional-only, keyword-only, <code>*args</code>, <code>**kwargs</code>) <span class="cite">(PSF, n.d.-e, parameter)</span>. Types are not part of it unless the programmer adds annotations.</td></tr>
+          <tr><td>Protocol</td><td>The parameter list plus the optional return annotation. Annotations are stored in <code>__annotations__</code> and "have no effect on any other part of the function" <span class="cite">(PSF, n.d.-k, §4.8.8)</span>.</td></tr>
+          <tr><td>Declaration (prototype)</td><td>Python has no separate declaration: the function object and its name exist only after the <code>def</code> has been executed <span class="cite">(PSF, n.d.-j, §8.7)</span>.</td></tr>
+          <tr><td>Formal parameter</td><td>"Parameters are defined by the names that appear in a function definition" <span class="cite">(PSF, n.d.-i, "What is the difference between arguments and parameters?")</span>.</td></tr>
+          <tr><td>Actual parameter</td><td>"Arguments are the values actually passed to a function when calling it" <span class="cite">(PSF, n.d.-i, "What is the difference between arguments and parameters?")</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the app, the header of <code>trim_text_to_token_budget()</code> names two formal parameters, <code>text</code> and <code>max_tokens</code>, with annotations <code>str</code>, <code>int</code> and <code>-&gt; str</code>. At line 681 the actual parameters are the values of <code>summary</code> and <code>remaining_budget</code>:</p>
 <pre><code>def trim_text_to_token_budget(text: str, max_tokens: int) -&gt; str:
     """Trim text to an approximate token budget using char-based estimation."""
     if max_tokens &lt;= 0:
@@ -43,16 +85,96 @@
     max_chars = max_tokens * 4
     if len(text) &lt;= max_chars:
         return text
-    return text[:max_chars].rstrip()</code></pre>
-    <p class="code-source">app.py, lines 166–173</p>
+    return text[:max_chars].rstrip()
+    ...
+        summary = trim_text_to_token_budget(summary, remaining_budget)</code></pre>
+    <p class="code-source">app.py, lines 166–173, 681</p>
 
-    <p>Default parameter values:</p>
+    <h3>Binding actual parameters to formal ones</h3>
+    <ul>
+      <li><strong>Positional and keyword.</strong> Keyword arguments "are first converted to positional arguments": a slot is made for each formal parameter, the N positional arguments fill the first N slots, and each keyword fills the slot with the same name <span class="cite">(PSF, n.d.-j, §6.3.4)</span>. "In a function call, keyword arguments must follow positional arguments" and their order is not important <span class="cite">(PSF, n.d.-k, §4.8.2)</span>.</li>
+      <li><strong>Defaults.</strong> For a parameter written <code>parameter = expression</code>, "the corresponding argument may be omitted from a call, in which case the parameter's default value is substituted" <span class="cite">(PSF, n.d.-j, §8.7)</span>.</li>
+      <li><strong>Variable numbers of arguments.</strong> A <code>*identifier</code> parameter receives a tuple of any excess positional arguments and a <code>**identifier</code> parameter a mapping of any excess keyword arguments <span class="cite">(PSF, n.d.-j, §8.7)</span>.</li>
+      <li><strong>Restricting the form.</strong> Parameters after <code>*</code> are keyword-only and parameters before <code>/</code> are positional-only <span class="cite">(PSF, n.d.-j, §8.7)</span>.</li>
+    </ul>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def greet(name, greeting="Hello", punct="!"):
+    return f"{greeting}, {name}{punct}"
+
+print(greet("Aisha"))                  # defaults used
+print(greet("Aisha", "Hi"))            # positional
+print(greet("Aisha", punct="?"))       # keyword
+print(greet(punct=".", name="Ben"))    # keywords in any order
+
+def total(*nums, **options):
+    return sum(nums), options
+
+print(total(1, 2, 3, unit="kg"))       # excess positionals -&gt; tuple, excess keywords -&gt; dict
+
+def pos_kw(a, /, b, *, c):             # a positional-only, c keyword-only
+    return a, b, c
+
+print(pos_kw(1, 2, c=3), pos_kw(1, b=2, c=3))
+for bad in ("greet()", "greet('A', colour='red')", "pos_kw(a=1, b=2, c=3)", "pos_kw(1, 2, 3)"):
+    try:
+        eval(bad)
+    except TypeError as e:
+        print("TypeError:", e)
+
+print(greet.__defaults__)              # the stored default values</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/correspondence.py</code>:</p>
+<pre><code>Hello, Aisha!
+Hi, Aisha!
+Hello, Aisha?
+Hello, Ben.
+(6, {'unit': 'kg'})
+(1, 2, 3) (1, 2, 3)
+TypeError: greet() missing 1 required positional argument: 'name'
+TypeError: greet() got an unexpected keyword argument 'colour'
+TypeError: pos_kw() got some positional-only arguments passed as keyword arguments: 'a'
+TypeError: pos_kw() takes 2 positional arguments but 3 were given
+('Hello', '!')</code></pre>
+    </div>
+    <p>The lecture's <code>greet()</code> example gives the first four lines. Errors are found only at run time, when the call is made: a missing argument, an unknown keyword, or the wrong form for a restricted parameter raises <code>TypeError</code>.</p>
+
+    <p><strong>Default values are evaluated once.</strong> "Default parameter values are evaluated from left to right when the function definition is executed", so "the same 'pre-computed' value is used for each call" <span class="cite">(PSF, n.d.-j, §8.7)</span>. With a mutable default such as a list, changes made in one call are seen by the next; the tutorial's fix is a <code>None</code> default <span class="cite">(PSF, n.d.-k, §4.8.1)</span>:</p>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def add_link(link, links=[]):          # default evaluated once, at definition
+    links.append(link)
+    return links
+
+print(add_link("a.org"))
+print(add_link("b.org"))               # the same list is reused
+
+def add_link_safe(link, links=None):   # the idiom from the tutorial
+    if links is None:
+        links = []
+    links.append(link)
+    return links
+
+print(add_link_safe("a.org"))
+print(add_link_safe("b.org"))</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/mutable_default.py</code>:</p>
+<pre><code>['a.org']
+['a.org', 'b.org']
+['a.org']
+['b.org']</code></pre>
+    </div>
+
+    <h3>In the sample app</h3>
+    <p>A call that mixes the two forms: <code>url</code> is positional, <code>headers</code> and <code>timeout</code> are keyword arguments. The default <code>timeout: int = 15</code> in the header (line 212) is the same value the call passes:</p>
 <pre><code>def _fetch_html_with_retry(url: str, headers: dict[str, str], timeout: int = 15) -&gt; Optional[str]:
     ...
-    def _bing_fallback_search(query: str, max_results: int = 5) -&gt; list[dict]:</code></pre>
-    <p class="code-source">app.py, lines 212, 507</p>
-
-    <p>A call that passes every argument by keyword:</p>
+                html_text = _fetch_html_with_retry(url, headers=headers, timeout=15) or ""</code></pre>
+    <p class="code-source">app.py, lines 212, 434</p>
+    <p>A nested function with a default parameter, called with a keyword argument:</p>
+<pre><code>    def _bing_fallback_search(query: str, max_results: int = 5) -&gt; list[dict]:
+    ...
+            ddg_results = _bing_fallback_search(candidate, max_results=5)</code></pre>
+    <p class="code-source">app.py, lines 507, 562</p>
+    <p>A call that passes all eight arguments by keyword. Each keyword names a formal parameter of <code>kickoff_crew()</code> (lines 784–793), so the order of the lines does not matter:</p>
 <pre><code>            result_container[0] = kickoff_crew(
                 topic=agent_input, 
                 provider_choice=provider_choice,
@@ -64,50 +186,369 @@
                 groq_api_key=groq_api_key
             )</code></pre>
     <p class="code-source">app.py, lines 735–744</p>
+    <p>Counting with Python's <code>ast</code> module, <code>app.py</code> has 35 function definitions (34 functions and one method). Three have a parameter with a default value (lines 212, 507 and 1379), none uses <code>*args</code> or <code>**kwargs</code>, and 120 of its 388 calls pass at least one keyword argument.</p>
 
-    <p>A function that returns two values as a tuple, and the caller that unpacks them:</p>
-<pre><code>        return result, stats_output
-    ...
-    result_output, stats_output = result_container[0]</code></pre>
-    <p class="code-source">app.py, lines 1042, 777</p>
-
-    <p>Functions passed as values: to a thread, and to a Gradio event:</p>
-<pre><code>    kickoff_thread = threading.Thread(target=run_kickoff)
-    ...
-    submit_button.click(
-        fn=capture_verbose_output,</code></pre>
-    <p class="code-source">app.py, lines 752, 1355–1356</p>
-
-    <p>A decorator that turns an ordinary function into a CrewAI tool the agent can call:</p>
-<pre><code>@tool('DuckDuckGoSearchResults')
-def search_results(search_query: str) -&gt; list:</code></pre>
-    <p class="code-source">app.py, lines 484–485</p>
-
-    <p>A generator: <code>capture_verbose_output()</code> uses <code>yield</code> (lines 760, 771 and 781), so Gradio can update the page several times during one call:</p>
-<pre><code>            yield result_output, clean_verbose, stats_output</code></pre>
-    <p class="code-source">app.py, line 771</p>
-
-    <h3>How parameters are passed</h3>
-    <p class="todo">Explain call by sharing (pass-by-object-reference): the function receives a reference to the same object. The arguments in this app are mostly strings, which are immutable, so the caller's value cannot be changed; compare a mutable list such as result_container (lines 728 and 735), whose element is changed by the nested function. Also explain keyword arguments (lines 735–744), default values (lines 212 and 507), returning a tuple (line 1042), functions as values (lines 752 and 1356), the @tool decorator (lines 484 and 575) and generators (lines 760, 771, 781).</p>
-
-    <h2 id="alternatives">2d.2 Alternatives in Python</h2>
-    <p class="todo">Compare positional, keyword, default, *args and **kwargs parameters; regular functions vs generators vs async functions vs async generators. Short example of each and when to use it.</p>
-
-    <h2 id="evaluation">2d.3 Evaluation</h2>
+    <!-- ===================================================== -->
+    <h2 id="design-issues">2d.2 Design issues for subprograms</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <thead><tr><th>Design issue (Lecture 9)</th><th>Python's answer</th><th>See</th></tr></thead>
         <tbody>
-          <tr><td>Readability</td><td>TODO</td></tr>
-          <tr><td>Writability</td><td>TODO</td></tr>
-          <tr><td>Reliability</td><td>TODO</td></tr>
-          <tr><td>Cost</td><td>TODO</td></tr>
+          <tr><td>Are local variables static or dynamic?</td><td>Dynamic: each call, including a recursive one, creates "a new local symbol table" <span class="cite">(PSF, n.d.-k, §4.7)</span>.</td><td><a href="#local-env">2d.3</a></td></tr>
+          <tr><td>Can definitions be nested?</td><td>Yes: "A <code>def</code> statement executed inside a function definition defines a local function that can be returned or passed around" <span class="cite">(PSF, n.d.-j, §8.7)</span>.</td><td><a href="#local-env">2d.3</a></td></tr>
+          <tr><td>If so, are closures supported?</td><td>Yes: "Free variables used in the nested function can access the local variables of the function containing the def" <span class="cite">(PSF, n.d.-j, §8.7)</span>; the bindings are kept in the function's <code>__closure__</code> cells <span class="cite">(PSF, n.d.-j, §3.2.8.1)</span>.</td><td><a href="#local-env">2d.3</a>, <a href="#pitfall">2d.11</a></td></tr>
+          <tr><td>Which passing methods are provided?</td><td>One: "call by value (where the value is always an object reference, not the value of the object)" <span class="cite">(PSF, n.d.-k, §4.7)</span>, also described as passing "by assignment" <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>.</td><td><a href="#passing">2d.4</a></td></tr>
+          <tr><td>Are parameter types checked?</td><td>No: "The Python runtime does not enforce function and variable type annotations"; external type checkers can use them <span class="cite">(PSF, n.d.-n)</span>.</td><td><a href="#passing">2d.4</a></td></tr>
+          <tr><td>What is the referencing environment of a subprogram passed as a parameter?</td><td>The one where it was defined: names are "resolved using the nearest enclosing scope" of the code block <span class="cite">(PSF, n.d.-j, §4.2.2)</span>, and a nested function keeps its free variables in its closure wherever it is called from <span class="cite">(PSF, n.d.-j, §3.2.8.1)</span>.</td><td><a href="#indirect">2d.5</a></td></tr>
+          <tr><td>Are functional side effects allowed?</td><td>Yes: a function may assign to globals named in a <code>global</code> statement <span class="cite">(PSF, n.d.-j, §7.12)</span> and change a mutable argument, which the caller will see <span class="cite">(PSF, n.d.-k, §4.7, footnote 1)</span>.</td><td><a href="#functions">2d.6</a></td></tr>
+          <tr><td>Which types, and how many values, can be returned?</td><td>Any object, including functions <span class="cite">(PSF, n.d.-j, §8.7)</span>; several results are returned as one tuple <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>.</td><td><a href="#functions">2d.6</a></td></tr>
+          <tr><td>Can subprograms be overloaded?</td><td>Not by parameter profile: a second <code>def</code> rebinds the name <span class="cite">(PSF, n.d.-j, §8.7)</span>. Operators can be overloaded with special methods <span class="cite">(PSF, n.d.-j, §3.3)</span>.</td><td><a href="#overloading">2d.7</a></td></tr>
+          <tr><td>Can subprograms be generic?</td><td>Yes: one function can serve several types; <code>functools.singledispatch</code> builds generic functions <span class="cite">(PSF, n.d.-e, generic function)</span>, and <code>TypeVar</code> describes generic functions for type checkers <span class="cite">(PSF, n.d.-n, TypeVar)</span>.</td><td><a href="#overloading">2d.7</a></td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2 id="pitfall">2d.4 Pitfall</h2>
-    <p><code>export_to_markdown()</code> returns a file path when it works, but an error message when it fails. Both are strings, and the caller passes the value to a <code>gr.File</code> output (lines 1370–1374), which expects a path:</p>
+    <!-- ===================================================== -->
+    <h2 id="local-env">2d.3 Local referencing environments</h2>
+    <h3>Concept</h3>
+    <p>Local variables are "memory owned by a callable to hold intermediate values", typically kept in the call's activation record on the call stack with the return address <span class="cite">("Function (computer programming)," n.d.)</span>. "Recursive languages provide a new copy of local variables on each call"; a programmer who wants a recursive callable to share variables declares them in a shared context such as static or global storage <span class="cite">("Function (computer programming)," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Locals are stack-dynamic.</strong> "The execution of a function introduces a new symbol table used for the local variables of the function", and when a function calls itself recursively "a new local symbol table is created for that call" <span class="cite">(PSF, n.d.-k, §4.7)</span>. So recursion works, and a local's value is lost when the call ends.</li>
+      <li><strong>Which names are local.</strong> "If a name is bound in a block, it is a local variable of that block, unless declared as <code>nonlocal</code> or <code>global</code>" <span class="cite">(PSF, n.d.-j, §4.2.1)</span>; a function body is a block <span class="cite">(PSF, n.d.-j, §4.1)</span>.</li>
+      <li><strong>No static locals.</strong> Python has no declaration that makes a local keep its value between calls. Values that must survive are kept outside the call: in a module global, which a function may assign only after a <code>global</code> statement <span class="cite">(PSF, n.d.-j, §7.12)</span>, or in the local of an enclosing function, rebound with <code>nonlocal</code> <span class="cite">(PSF, n.d.-j, §7.13)</span>.</li>
+      <li><strong>Nested scopes.</strong> A nested function can refer to variables of the outer function, but "nested scopes by default work only for reference and not for assignment" <span class="cite">(PSF, n.d.-e, nested scope)</span>.</li>
+    </ul>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def depth(n):
+    local = n * 10                     # a fresh local for every call
+    if n == 0:
+        return [local]
+    return depth(n - 1) + [local]      # this call's local survives the recursive call
+
+print(depth(3))
+
+calls = 0                              # history kept outside the function
+def count_global():
+    global calls
+    calls += 1
+    return calls
+
+def make_counter():                    # history kept in a closure
+    count = 0
+    def counter():
+        nonlocal count
+        count += 1
+        return count
+    return counter
+
+print(count_global(), count_global(), count_global())
+c = make_counter()
+print(c(), c(), c(), c.__closure__[0].cell_contents)</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/locals_recursion.py</code>:</p>
+<pre><code>[0, 10, 20, 30]
+1 2 3
+1 2 3 3</code></pre>
+    </div>
+    <p>Each recursive call of <code>depth()</code> has its own <code>local</code>. The two counters show the two ways to keep history between calls: a global, and a closure variable that lives in the cell of <code>counter.__closure__</code> <span class="cite">(PSF, n.d.-j, §3.2.8.1)</span>.</p>
+
+    <h3>In the sample app</h3>
+    <p>History kept in globals. The token counters are module variables (lines 75–78). <code>web_scrapper()</code> declares them <code>global</code> (line 582) and adds to them on every call (lines 657, 660, 683); <code>kickoff_crew()</code> resets them at the start of each research run (lines 798–805):</p>
+<pre><code>TOKENS_SUMMARIZATION = 0
+MODEL_CHOICE = "openai"
+RETRIEVAL_CONTEXT_BUDGET_TOKENS = 0
+RETRIEVAL_CONTEXT_USED_TOKENS = 0
+    ...
+    global TOKENS_SUMMARIZATION, RETRIEVAL_CONTEXT_BUDGET_TOKENS, RETRIEVAL_CONTEXT_USED_TOKENS
+    ...
+        RETRIEVAL_CONTEXT_USED_TOKENS += consumed_tokens
+    ...
+        global TOKENS_SUMMARIZATION, MODEL_CHOICE, RETRIEVAL_CONTEXT_BUDGET_TOKENS, RETRIEVAL_CONTEXT_USED_TOKENS
+        
+        TOKENS_SUMMARIZATION = 0
+        MODEL_CHOICE = provider_choice
+        os.environ["ANALYSIS_MODEL"] = analysis_model
+        token_limits = get_model_token_limits(analysis_model)
+        RETRIEVAL_CONTEXT_BUDGET_TOKENS = get_retrieval_context_budget_tokens(analysis_model)
+        RETRIEVAL_CONTEXT_USED_TOKENS = 0</code></pre>
+    <p class="code-source">app.py, lines 75–78, 582, 683, 798–805</p>
+    <p>A nested function that reads the outer function's locals. <code>plain_without_links()</code> is local to <code>_clean_extracted_content()</code> and uses the three compiled patterns from lines 300–302 as free variables; it only reads them, so no <code>nonlocal</code> is needed <span class="cite">(PSF, n.d.-e, nested scope)</span>:</p>
+<pre><code>    link_re = re.compile(r"\[[^\]]+\]\([^)]+\)")
+    image_re = re.compile(r"!\[[^\]]*\]\([^)]+\)")
+    multi_space_re = re.compile(r"[ \t]{2,}")
+
+    def plain_without_links(line: str) -&gt; str:
+        line = image_re.sub(" ", line)
+        line = link_re.sub(" ", line)
+        line = multi_space_re.sub(" ", line)
+        return line.strip()</code></pre>
+    <p class="code-source">app.py, lines 300–308</p>
+    <p>The app has five nested functions: <code>plain_without_links()</code> (line 304), <code>_decode_bing_redirect_url()</code> and <code>_bing_fallback_search()</code> inside the search tool (lines 492 and 507), <code>run_kickoff()</code> (line 730) and <code>task_duration_seconds()</code> (line 1019). It has no <code>nonlocal</code> statement and two <code>global</code> statements (lines 582 and 798).</p>
+
+    <!-- ===================================================== -->
+    <h2 id="passing">2d.4 Parameter-passing methods</h2>
+    <h3>Semantic models</h3>
+    <p>Many languages distinguish three parameter modes: input, output and input/output parameters, "often denoted <code>in</code>, <code>out</code>, and <code>in out</code> or <code>inout</code>" <span class="cite">("Parameter (computer programming)," n.d.)</span>. The modes state the programmer's intent; input parameters can be implemented by call by value and output and input/output parameters by call by reference <span class="cite">("Parameter (computer programming)," n.d.)</span>.</p>
+    <p>Python has no mode keywords. Every parameter is bound to the argument's object at the call; assigning to the parameter inside the function does not reach the caller, because "there's no alias between an argument name in the caller and callee, and so no call-by-reference per se" <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>. Data can still flow out in two ways: through the return value, or by changing a mutable argument, since "if a mutable object is passed, the caller will see any changes the callee makes to it" <span class="cite">(PSF, n.d.-k, §4.7, footnote 1)</span>.</p>
+
+    <h3>Implementation models and Python</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method (mode)</th><th>Definition</th><th>In Python</th></tr></thead>
+        <tbody>
+          <tr><td>By value (in)</td><td>"The evaluated value of the argument expression is bound to the corresponding variable in the function", often by copying it; assignments inside change only the local <span class="cite">("Evaluation strategy," n.d.)</span>.</td><td>Yes, but the value copied is a reference to the object, never the object itself <span class="cite">(PSF, n.d.-k, §4.7)</span>.</td></tr>
+          <tr><td>By result (out)</td><td>A variant of copy-restore in which the reference is passed uninitialised, as with an Ada <code>out</code> parameter <span class="cite">("Evaluation strategy," n.d.)</span>; languages with built-in output parameters include Ada, Fortran and C# <span class="cite">("Parameter (computer programming)," n.d.)</span>.</td><td>No. The FAQ's replacement is returning a tuple, "almost always the clearest solution" <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>.</td></tr>
+          <tr><td>By value-result (inout)</td><td>Call by copy-restore: the argument is copied into a local, and "when the function call returns, the updated contents of this variable are copied back to overwrite the original argument" <span class="cite">("Evaluation strategy," n.d.)</span>.</td><td>No: nothing is copied back on return (Extra below).</td></tr>
+          <tr><td>By reference (inout)</td><td>"A parameter is bound to an implicit reference to the variable used as argument", so assignments are seen by the caller <span class="cite">("Evaluation strategy," n.d.)</span>.</td><td>No call-by-reference "per se" <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>.</td></tr>
+          <tr><td>By name (inout)</td><td>Arguments "are not evaluated before the function is called" but substituted into the body and re-evaluated each time they are used <span class="cite">("Evaluation strategy," n.d.)</span>.</td><td>No: in <code>expr1(expr2, expr3, *expr4, **expr5)</code> the arguments are evaluated left to right as part of the call expression <span class="cite">(PSF, n.d.-j, §6.16)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Python's method is call by sharing.</strong> Call by sharing lies between call by value and call by reference: "the value of the address passed is a copy", so assigning to the parameter is not seen by the caller, but "mutating the target of the pointer is visible to the calling function" <span class="cite">("Evaluation strategy," n.d.)</span>. Wikipedia lists Python among the call-by-sharing languages <span class="cite">("Evaluation strategy," n.d.)</span>. The Extra below runs the lecture's swap, <code>add_item</code>/<code>bump</code> and value-result examples in Python:</p>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def swap(a, b):                        # rebinds the local names only
+    a, b = b, a
+
+c, d = 1, 2
+swap(c, d)
+print("after swap:", c, d)
+
+def swap_return(a, b):                 # Python's way: return both values
+    return b, a
+
+c, d = swap_return(c, d)
+print("after swap_return:", c, d)
+
+def add_item(xs):
+    xs.append(99)                      # mutates the shared object
+
+def bump(n):
+    n = n + 1                          # rebinds the local name
+
+nums, k = [1, 2], 5
+add_item(nums)
+bump(k)
+print(nums, k)
+
+def show_ids(x):
+    return id(x)
+
+print(show_ids(nums) == id(nums))      # the formal names the same object
+
+# The lecture's value-result example, written in Python
+i = 3
+def fun(a, b):
+    global i
+    i = b                              # no copy-back of a on return
+
+lst = [0] * 10
+lst[i] = 5
+fun(i, lst[i])
+print("final i:", i)</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/passing.py</code>:</p>
+<pre><code>after swap: 1 2
+after swap_return: 2 1
+[1, 2, 99] 5
+True
+final i: 5</code></pre>
+    </div>
+    <p><code>swap()</code> changes nothing, as in the lecture's C <code>swap1</code>; the Python way to swap is to return both values. <code>add_item()</code> changes the caller's list, <code>bump()</code> does not change <code>k</code>, and the parameter has the same <code>id()</code> as the argument. In the lecture's value-result example, the final <code>i</code> is 5, the result the lecture gives for pass-by-reference, because Python copies nothing back.</p>
+
+    <h3>Type checking of parameters</h3>
+    <p>Annotations such as <code>text: str</code> are "completely optional metadata information about the types used by user-defined functions" <span class="cite">(PSF, n.d.-k, §4.8.8)</span>, and "the Python runtime does not enforce" them <span class="cite">(PSF, n.d.-n)</span>. A wrong type is only noticed if an operation in the body fails. The Extra copies <code>estimate_tokens()</code> from app.py lines 159–163:</p>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code># Copied from app.py lines 159-163 (estimate_tokens)
+def estimate_tokens(text: str) -&gt; int:
+    """Rough token estimator (conservative enough for budgeting)."""
+    if not text:
+        return 0
+    return max(1, len(text) // 4)
+
+print(estimate_tokens("a" * 40))
+print(estimate_tokens([1, 2, 3, 4, 5]))    # a list, not a str: no error
+print(estimate_tokens.__annotations__)
+try:
+    estimate_tokens(12345)                 # fails only inside the body
+except TypeError as e:
+    print("TypeError:", e)
+
+def matrix_sum(mat):                       # each row object knows its length
+    total = 0
+    for r in range(len(mat)):
+        for c in range(len(mat[r])):
+            total += mat[r][c]
+    return total
+
+print(matrix_sum([[1, 2, 3], [4, 5, 6]]), matrix_sum([[1], [2, 3]]))</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/typecheck.py</code>:</p>
+<pre><code>10
+1
+{'text': &lt;class 'str'&gt;, 'return': &lt;class 'int'&gt;}
+TypeError: object of type 'int' has no len()
+21 6</code></pre>
+    </div>
+    <p>A list is accepted although the annotation says <code>str</code>, and an <code>int</code> fails inside the body at <code>len(text)</code>, not at the call. In app.py, 43 of the 70 parameters and 25 of the 35 functions have annotations; the rest, such as <code>export_to_markdown(result)</code> (line 200), have none.</p>
+
+    <h3>Passing multidimensional arrays</h3>
+    <p>Python has no built-in multidimensional array; a matrix is written as a list of lists ("It is possible to nest lists") <span class="cite">(PSF, n.d.-k, §3.1.3)</span>. Each list is an object that knows its own size, returned by <code>len()</code> <span class="cite">(PSF, n.d.-b, len)</span>, so a function needs no sizes in its header. <code>matrix_sum()</code> in the Extra above works for rows of any length, like the lecture's Java <code>sumer()</code>.</p>
+
+    <h3>In the sample app</h3>
+    <p>Strings are immutable <span class="cite">(PSF, n.d.-c, Text sequence type — str)</span>, so <code>trim_text_to_token_budget()</code> (lines 166–173) cannot change the caller's <code>summary</code>; it returns a new string, and the caller rebinds its own name to it (line 681). To get a result out of the nested function <code>run_kickoff()</code>, the app uses a mutable list, the FAQ's "passing a mutable (changeable in-place) object" approach <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>:</p>
+<pre><code>    result_container = [("", "")]
+    ...
+            result_container[0] = kickoff_crew(
+    ...
+    result_output, stats_output = result_container[0]</code></pre>
+    <p class="code-source">app.py, lines 728, 735, 777</p>
+    <p>The list is created at line 728, <code>run_kickoff()</code> replaces its element at line 735, and the outer function reads the element back at line 777. Rebinding a name instead would not work (<a href="#pitfall">2d.11</a>).</p>
+
+    <!-- ===================================================== -->
+    <h2 id="indirect">2d.5 Calling subprograms indirectly</h2>
+    <h3>Concept</h3>
+    <p>A function pointer references executable code; calling through it is "an 'indirect' call, because the function is being invoked indirectly through a variable instead of directly through a fixed identifier" <span class="cite">("Function pointer," n.d.)</span>.</p>
+    <h3>In Python</h3>
+    <ul>
+      <li><strong>Functions are objects.</strong> "Functions are first-class objects": a nested <code>def</code> "defines a local function that can be returned or passed around" <span class="cite">(PSF, n.d.-j, §8.7)</span>. A function name is only a name for the function object; "other names can also point to that same function object" <span class="cite">(PSF, n.d.-k, §4.7)</span>. Python needs no pointer or delegate type.</li>
+      <li><strong>Anonymous functions.</strong> <code>lambda</code> creates a function from a single expression <span class="cite">(PSF, n.d.-k, §4.8.6)</span>; it "is merely a shorthand for a simplified function definition" <span class="cite">(PSF, n.d.-j, §8.7)</span>.</li>
+      <li><strong>Higher-order functions.</strong> The FAQ offers "nested scopes" or "callable objects" for a function that returns a function <span class="cite">(PSF, n.d.-i, "How do you make a higher order function in Python?")</span>. A class becomes callable by defining <code>__call__()</code>: then <code>x(arg1, ...)</code> "roughly translates to <code>type(x).__call__(x, arg1, ...)</code>" <span class="cite">(PSF, n.d.-j, §3.3.6)</span>.</li>
+      <li><strong>Decorators.</strong> A decorator expression is evaluated when the function is defined; its result "is invoked with the function object as the only argument. The returned value is bound to the function name instead of the function object" <span class="cite">(PSF, n.d.-j, §8.7)</span>.</li>
+      <li><strong>Referencing environment.</strong> A closure is "a record storing a function together with an environment" that maps each free variable to the value or reference it was bound to when the closure was created <span class="cite">("Closure (computer programming)," n.d.)</span>. So a Python function passed to another function still uses the variables of the place where it was defined.</li>
+    </ul>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>def to_upper(s): return s.upper()
+def to_title(s): return s.title()
+
+handlers = {"upper": to_upper, "title": to_title}   # functions stored as values
+choice = "title"                                    # known only at run time
+print(handlers[choice]("crewai research tool"))
+
+def apply(fn, value):                               # a function passed as a parameter
+    return fn(value)
+
+print(apply(to_upper, "gradio"), apply(lambda s: s[::-1], "gradio"))
+
+def linear(a, b):                                   # a function returned as a value
+    def result(x):
+        return a * x + b                            # a and b come from linear's environment
+    return result
+
+f = linear(2, 1)
+print(f(10), f.__closure__ is not None)
+
+def shout(fn):                                      # a decorator
+    def wrapper(*args):
+        return fn(*args) + "!"
+    return wrapper
+
+@shout
+def hello(name):
+    return "hello " + name
+
+print(hello("Aisha"), hello.__name__)               # the name now refers to wrapper</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/indirect.py</code>:</p>
+<pre><code>Crewai Research Tool
+GRADIO oidarg
+21 True
+hello Aisha! wrapper</code></pre>
+    </div>
+    <p>The dictionary chooses the function at run time, like the lecture's event-handling case; <code>linear()</code> is the FAQ's example of a function that returns a closure; after <code>@shout</code>, the name <code>hello</code> refers to <code>wrapper</code>.</p>
+
+    <h3>In the sample app</h3>
+    <p>The app hands functions to other code, which calls them later. Two functions go to the researcher agent as a list of tools; <code>run_kickoff</code> goes to a thread; event handlers go to Gradio, whose <code>fn</code> parameter is "the function to call when this event is triggered" <span class="cite">(Gradio, n.d.-a, Button)</span>:</p>
+<pre><code>            tools=[search_results, web_scrapper],
+    ...
+    kickoff_thread = threading.Thread(target=run_kickoff)
+    ...
+    submit_button.click(
+        fn=capture_verbose_output,
+    ...
+    export_button.click(
+        fn=export_to_markdown,
+    ...
+                target=launch_app,</code></pre>
+    <p class="code-source">app.py, lines 926, 752, 1355–1356, 1370–1371, 1417</p>
+    <p>The tool functions are created by a decorator. By §8.7, the name <code>search_results</code> is bound to whatever <code>tool('DuckDuckGoSearchResults')</code> returns when it is called with the function, and this object is what line 926 passes to the agent:</p>
+<pre><code>@tool('DuckDuckGoSearchResults')
+def search_results(search_query: str) -&gt; list:
+    ...
+@tool('WebScrapper')
+def web_scrapper(url: str, topic: str) -&gt; str:</code></pre>
+    <p class="code-source">app.py, lines 484–485, 575–576</p>
+    <p>A callable object: <code>AppWatchFilter</code> defines <code>__call__()</code>, so its instance (line 1419) can be called like a function <span class="cite">(PSF, n.d.-j, §3.3.6)</span>:</p>
+<pre><code>            class AppWatchFilter(DefaultFilter):
+                def __call__(self, change, path):  # type: ignore[override]
+                    excluded = ("/venv/", "/.venv/", "/.git/", "__pycache__", ".pytest_cache")
+                    if any(token in path for token in excluded):
+                        return False
+                    return super().__call__(change, path)</code></pre>
+    <p class="code-source">app.py, lines 1407–1412</p>
+
+    <!-- ===================================================== -->
+    <h2 id="functions">2d.6 Design issues for functions</h2>
+    <h3>Side effects</h3>
+    <p>A callable may have side effects "such as modifying passed or global data, reading from or writing to a peripheral device, accessing a file" <span class="cite">("Function (computer programming)," n.d.)</span>. Python does not restrict them: there is no in-only mode, a <code>global</code> statement lets a function assign module variables <span class="cite">(PSF, n.d.-j, §7.12)</span>, and changes to a mutable argument are seen by the caller <span class="cite">(PSF, n.d.-k, §4.7, footnote 1)</span>. <code>web_scrapper()</code> returns a summary, but it also changes two globals (lines 657, 660 and 683, shown in <a href="#local-env">2d.3</a>). The Extra shows how this makes the result of the program depend on how often a function was called:</p>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code>TOKENS = 0                      # like TOKENS_SUMMARIZATION in app.py
+
+def summarise(text):            # returns a value AND changes a global
+    global TOKENS
+    TOKENS += len(text)
+    return text[:5]
+
+print(summarise("hello world"), TOKENS)
+print(summarise("hello world"), TOKENS)     # same argument, different global state
+
+def summarise_pure(text):       # no side effect: everything is returned
+    return text[:5], len(text)
+
+s, used = summarise_pure("hello world")
+print(s, used)
+
+def stats():
+    return "result", "stats"    # several values packed in one tuple
+
+r = stats()
+print(type(r).__name__, r)</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/side_effects.py</code>:</p>
+<pre><code>hello 11
+hello 22
+hello 11
+tuple ('result', 'stats')</code></pre>
+    </div>
+
+    <h3>What a function can return</h3>
+    <ul>
+      <li><strong>Any object, or <code>None</code>.</strong> "If an expression list is present, it is evaluated, else <code>None</code> is substituted" <span class="cite">(PSF, n.d.-j, §7.6)</span>; a function that reaches its end without <code>return</code> also returns <code>None</code> <span class="cite">(PSF, n.d.-k, §4.7)</span>.</li>
+      <li><strong>Functions.</strong> A nested function can be returned <span class="cite">(PSF, n.d.-j, §8.7)</span>, as <code>linear()</code> does in <a href="#indirect">2d.5</a>.</li>
+      <li><strong>Several values.</strong> The FAQ's advice is to "return a tuple containing the multiple results" <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>; with sequence unpacking, as in Go or Python, this is syntactically clear <span class="cite">("Parameter (computer programming)," n.d.)</span>.</li>
+      <li><strong>A series of values over time.</strong> A generator function returns an iterator, and its body runs up to each <code>yield</code> <span class="cite">(PSF, n.d.-j, §3.2.8.3)</span>.</li>
+    </ul>
+
+    <h3>In the sample app</h3>
+    <p><code>kickoff_crew()</code> returns two strings as one tuple, as its annotation says, on success and on error; <code>capture_verbose_output()</code> unpacks them:</p>
+<pre><code>) -&gt; tuple[str, str]:
+    ...
+        return result, stats_output
+    except Exception as e:
+        logger.error("Error in kickoff_crew: %s", str(e))
+        return f"Error in kickoff_crew: {str(e)}", ""
+    ...
+    result_output, stats_output = result_container[0]</code></pre>
+    <p class="code-source">app.py, lines 793, 1042–1045, 777</p>
+    <p>Gradio uses the same convention for several outputs: the event function "should return a single value or a tuple of values, with each element in the tuple corresponding to one output component" <span class="cite">(Gradio, n.d.-a, Button)</span>. <code>update_provider_inputs()</code> returns one tuple (line 1172) for the eight outputs listed at lines 1290–1299.</p>
+    <p><code>capture_verbose_output()</code> is a generator. Its three <code>yield</code> statements send the result, the log and the statistics to the page first empty (line 760), then each time the log changes (line 771), and finally with the result (line 781); Gradio "accepts a generator in place of a regular function" for this kind of streaming <span class="cite">(Gradio, n.d.-c)</span>:</p>
+<pre><code>    yield result_output, verbose_output, stats_output
+    ...
+            yield result_output, clean_verbose, stats_output
+    ...
+    yield result_output, clean_verbose, stats_output</code></pre>
+    <p class="code-source">app.py, lines 760, 771, 781</p>
+    <p>One function mixes two kinds of result in one type. <code>export_to_markdown()</code> returns a file path on success but an error message on failure; both are <code>str</code>, so the caller cannot tell them apart by type:</p>
 <pre><code>def export_to_markdown(result):
     """Utility to export the final result to an output.md file."""
     try:
@@ -119,11 +560,170 @@ def search_results(search_query: str) -&gt; list:</code></pre>
         logger.error("Error exporting to markdown: %s", str(e))
         return f"Error exporting: {e}"</code></pre>
     <p class="code-source">app.py, lines 200–209</p>
-    <p class="todo">Explain why returning two different kinds of value from one function is risky, and what raising an exception or returning None would change.</p>
-    <div class="extra">
+
+    <!-- ===================================================== -->
+    <h2 id="overloading">2d.7 Overloading, operators and generics</h2>
+    <h3>Overloaded subprograms</h3>
+    <p>Function overloading is "the ability to create multiple functions of the same name with different implementations", where a call runs the implementation that fits the context of the call <span class="cite">("Function overloading," n.d.)</span>. Python does not choose between definitions by parameter profile: a <code>def</code> "binds the function name in the current local namespace to a function object" <span class="cite">(PSF, n.d.-j, §8.7)</span>, so a second <code>def</code> with the same name replaces the first. <code>typing.overload</code> can describe several signatures, but those definitions "are for the benefit of the type checker only", and at run time only the last, undecorated definition is used <span class="cite">(PSF, n.d.-n, overload)</span>.</p>
+    <p>Instead, one function can choose an implementation by the type of its argument. A generic function is "a function composed of multiple functions implementing the same operation for different types", chosen by a dispatch algorithm; with single dispatch the choice depends on the type of one argument <span class="cite">(PSF, n.d.-e, generic function; single dispatch)</span>. The glossary points to <code>functools.singledispatch()</code> for this.</p>
+
+    <h3>Overloaded operators</h3>
+    <p>A class can define methods with special names; "this is Python's approach to operator overloading" <span class="cite">(PSF, n.d.-j, §3.3)</span>. To evaluate <code>x + y</code>, where <code>x</code> has an <code>__add__()</code> method, Python calls <code>type(x).__add__(x, y)</code> <span class="cite">(PSF, n.d.-j, §3.3.8)</span>.</p>
+
+    <h3>Generic subprograms</h3>
+    <p>Generic programming writes algorithms "in terms of data types to-be-specified-later that are then instantiated when needed for specific types provided as parameters" <span class="cite">("Generic programming," n.d.)</span>. Because Python does not check parameter types (<a href="#passing">2d.4</a>), one function body already works for every type that supports the operations it uses. A type variable states this for type checkers: "Type variables exist primarily for the benefit of static type checkers. They serve as the parameters for generic types as well as for generic function and type alias definitions" <span class="cite">(PSF, n.d.-n, TypeVar)</span>.</p>
+<div class="extra">
       <span class="label">Extra (not from sample app)</span>
-      <p class="todo">Add a runnable snippet from extras/pitfalls/ that shows the mutable default argument problem, with an explanation.</p>
+<pre><code>from functools import singledispatch
+from typing import TypeVar
+
+def area(r):                    # first definition
+    return 3 * r * r
+
+def area(w, h):                 # rebinds the name: no overloading
+    return w * h
+
+try:
+    area(2)
+except TypeError as e:
+    print("TypeError:", e)
+
+@singledispatch                 # one name, implementation chosen by type
+def describe(x):
+    return "something"
+
+@describe.register
+def _(x: int):
+    return "an int"
+
+@describe.register
+def _(x: str):
+    return "a str"
+
+print(describe(5), describe("x"), describe(2.5))
+
+class Complex:                  # operator overloading
+    def __init__(self, real, imag):
+        self.real, self.imag = real, imag
+    def __add__(self, second):
+        return Complex(self.real + second.real, self.imag + second.imag)
+    def __repr__(self):
+        return f"Complex({self.real}, {self.imag})"
+
+print(Complex(1, 2) + Complex(3, 4))
+
+T = TypeVar("T")                # a generic function, checked by type checkers only
+def larger(a: T, b: T) -&gt; T:
+    return a if a &gt;= b else b
+
+print(larger(3, 7), larger("ant", "bee"))</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/overloading.py</code>:</p>
+<pre><code>TypeError: area() missing 1 required positional argument: 'h'
+an int a str something
+Complex(4, 6)
+7 bee</code></pre>
     </div>
+    <p>The second <code>area()</code> replaced the first, so <code>area(2)</code> fails. <code>describe()</code> is one generic function with three implementations. <code>Complex</code> is the lecture's operator example in Python. <code>larger()</code> is the lecture's Java generic method, written once for both <code>int</code> and <code>str</code>.</p>
+
+    <h3>In the sample app</h3>
+    <p>app.py defines no overloaded functions, operator methods or generic functions. Its one class, <code>AppWatchFilter</code> (lines 1407–1412, in <a href="#indirect">2d.5</a>), redefines the special method <code>__call__()</code> it inherits from <code>DefaultFilter</code> and calls the parent's version with <code>super()</code>. The app uses generics only in annotations, where container types are subscripted with the types of their elements <span class="cite">(PSF, n.d.-n, Generics)</span>, such as <code>list[str]</code> (line 96) and <code>dict[str, int]</code> (line 133).</p>
+
+    <!-- ===================================================== -->
+    <h2 id="in-the-app">2d.8 Summary for the sample app</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>Where in app.py</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>Definition, header, formal and actual parameters</td><td><code>trim_text_to_token_budget()</code>, lines 166–173; call at line 681</td><td>Two annotated formal parameters, two actual parameters (2d.1)</td></tr>
+          <tr><td>Procedure-like function</td><td><code>launch_app()</code>, lines 1379–1386</td><td>Returns <code>None</code> (2d.1)</td></tr>
+          <tr><td>Keyword arguments and defaults</td><td>Lines 212, 434, 507, 562, 735–744</td><td>Mixed positional and keyword calls; default parameter values (2d.1)</td></tr>
+          <tr><td>Local referencing environment</td><td>Globals at lines 75–78, 582, 798–805; nested function at lines 300–308</td><td>History kept in globals; a nested function reading the outer locals (2d.3)</td></tr>
+          <tr><td>Parameter passing</td><td>Lines 728, 735, 777; line 681</td><td>Result passed out through a shared mutable list; immutable strings returned (2d.4)</td></tr>
+          <tr><td>Indirect calls</td><td>Lines 484–485, 575–576, 752, 926, 1355–1356, 1370–1371, 1407–1412, 1417</td><td>Decorators, functions as arguments, a callable object (2d.5)</td></tr>
+          <tr><td>Side effects</td><td><code>web_scrapper()</code>, lines 582, 657, 660, 683</td><td>A tool that changes global counters (2d.6)</td></tr>
+          <tr><td>Several return values</td><td>Lines 793, 1042–1045, 777; line 1172</td><td>Tuples, unpacked by the caller or by Gradio (2d.6)</td></tr>
+          <tr><td>Generator</td><td><code>capture_verbose_output()</code>, lines 760, 771, 781</td><td>Several results from one call (2d.6)</td></tr>
+          <tr><td>Overriding a special method</td><td><code>AppWatchFilter.__call__()</code>, lines 1407–1412</td><td>Callable object (2d.7)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="alternatives">2d.9 Alternatives in Python</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>Alternatives</th><th>When to use each</th></tr></thead>
+        <tbody>
+          <tr><td>Get several results out of a function</td><td>Return a tuple; change a mutable argument; assign a global; <code>nonlocal</code></td><td>A tuple is "almost always the clearest solution" (lines 1042, 777); a mutable argument when the function cannot return, such as a thread target (line 728); globals are "not thread-safe" and not recommended <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>; <code>nonlocal</code> to rebind a variable of the enclosing function <span class="cite">(PSF, n.d.-j, §7.13)</span>.</td></tr>
+          <tr><td>Make an argument optional</td><td>Default value; <code>None</code> default; <code>*args</code>/<code>**kwargs</code></td><td>A default value for an immutable value such as <code>timeout=15</code> (line 212); a <code>None</code> default when the default should be a new mutable object <span class="cite">(PSF, n.d.-k, §4.8.1)</span>; <code>*args</code> or <code>**kwargs</code> when the number of arguments is not fixed <span class="cite">(PSF, n.d.-k, §4.8.4)</span>.</td></tr>
+          <tr><td>Make a call self-documenting</td><td>Positional arguments; keyword arguments; keyword-only parameters</td><td>Positional for one or two obvious arguments (line 681); keyword arguments when there are many, as at lines 735–744 <span class="cite">(PSF, n.d.-k, §4.8.2)</span>; keyword-only parameters (after <code>*</code>) to force callers to name them <span class="cite">(PSF, n.d.-k, §4.8.3)</span>.</td></tr>
+          <tr><td>Pass behaviour as a value</td><td><code>def</code> function; <code>lambda</code>; callable object</td><td><code>def</code> for anything more than one expression; <code>lambda</code> for a single expression <span class="cite">(PSF, n.d.-k, §4.8.6)</span>; a class with <code>__call__()</code> when the callable also needs state <span class="cite">(PSF, n.d.-i, "How do you make a higher order function in Python?")</span>, as at line 1408.</td></tr>
+          <tr><td>Behave differently for different types</td><td><code>isinstance()</code> tests; <code>functools.singledispatch</code>; special methods</td><td><code>isinstance()</code> for one or two cases, as at line 1039; a single-dispatch generic function when there are many types <span class="cite">(PSF, n.d.-e, generic function)</span>; special methods such as <code>__add__()</code> for operators on a user class <span class="cite">(PSF, n.d.-j, §3.3.8)</span>.</td></tr>
+          <tr><td>Produce results</td><td><code>return</code> once; generator</td><td><code>return</code> when there is one final answer (line 1042); a generator when the caller should get results while the work goes on (lines 760–781) <span class="cite">(PSF, n.d.-j, §3.2.8.3)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="evaluation">2d.10 Evaluation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Evaluation</th></tr></thead>
+        <tbody>
+          <tr><td>Readability</td><td>Good: keyword arguments name each value at the call, so a call such as lines 735–744 can be read without looking at the header <span class="cite">(PSF, n.d.-k, §4.8.2)</span>; optional annotations document the protocol (line 166) <span class="cite">(PSF, n.d.-k, §4.8.8)</span>; there is only one passing method to learn <span class="cite">(PSF, n.d.-k, §4.7)</span>. Weaker: a function cannot show in its header whether it changes an argument or a global, because Python has no parameter modes; the <code>global</code> statement at line 582 is the only sign that <code>web_scrapper()</code> changes shared state <span class="cite">(PSF, n.d.-j, §7.12)</span>. Decorators replace the function under the same name, so <code>search_results</code> is not the function that is written below it <span class="cite">(PSF, n.d.-j, §8.7)</span>.</td></tr>
+          <tr><td>Writability</td><td>Good: defaults, keyword arguments, <code>*args</code> and <code>**kwargs</code> cover most calling needs without overloading <span class="cite">(PSF, n.d.-j, §8.7)</span>; functions are first-class, so callbacks need no pointer or delegate types <span class="cite">(PSF, n.d.-j, §8.7)</span>; several results are just a tuple (line 1042) <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>; one body serves many types. Weaker: there are no output parameters, so a thread result needs a workaround such as the one-element list at line 728.</td></tr>
+          <tr><td>Reliability</td><td>Weaker: parameter types are not checked at run time, so a wrong argument fails inside the body or not at all <span class="cite">(PSF, n.d.-n)</span> (Extra in 2d.4); a mutable default is shared between calls <span class="cite">(PSF, n.d.-j, §8.7)</span>; assignment inside a nested function silently creates a new local (<a href="#pitfall">2d.11</a>) <span class="cite">(PSF, n.d.-e, nested scope)</span>; side effects on globals are allowed. Good: the caller's variables can never be rebound by the callee <span class="cite">(PSF, n.d.-i, "How do I write a function with output parameters (call by reference)?")</span>, wrong argument counts and unknown keywords raise <code>TypeError</code> at the call <span class="cite">(PSF, n.d.-j, §6.3.4)</span>, and the aliasing problems of by-result and by-reference parameters cannot occur.</td></tr>
+          <tr><td>Cost</td><td>Passing is cheap: only a reference is passed, never a copy of the object <span class="cite">(PSF, n.d.-k, §4.7)</span>, so large strings such as the scraped content in app.py cost the same to pass as small ones. Each call creates a new local symbol table <span class="cite">(PSF, n.d.-k, §4.7)</span>, and recursion is limited by the maximum recursion depth <span class="cite">(PSF, n.d.-a, RecursionError)</span>. Default values are computed once, at definition <span class="cite">(PSF, n.d.-j, §8.7)</span>. Keyword arguments are matched to slots at every call <span class="cite">(PSF, n.d.-j, §6.3.4)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===================================================== -->
+    <h2 id="pitfall">2d.11 Pitfall</h2>
+    <h3>Assigning to an outer variable in a nested function</h3>
+    <p><code>run_kickoff()</code> runs in another thread, and its result has to reach <code>capture_verbose_output()</code>. The app puts the result in a one-element list (lines 728, 735 and 777, in <a href="#passing">2d.4</a>). A programmer who "tidies" this into a plain variable, <code>result = ("", "")</code> outside and <code>result = kickoff_crew(...)</code> inside, breaks the program without any error. "If a name is bound in a block, it is a local variable of that block, unless declared as <code>nonlocal</code> or <code>global</code>" <span class="cite">(PSF, n.d.-j, §4.2.1)</span>, so the assignment creates a new local <code>result</code> in <code>run_kickoff()</code>; nested scopes "work only for reference and not for assignment" <span class="cite">(PSF, n.d.-e, nested scope)</span>. The outer <code>result</code> stays empty, and the page would show an empty report.</p>
+    <p>The Extra copies the structure of lines 728–777 without CrewAI. The app's version and a version with <code>nonlocal</code> <span class="cite">(PSF, n.d.-j, §7.13)</span> return the report; the "tidied" version returns empty strings:</p>
+<div class="extra">
+      <span class="label">Extra (not from sample app)</span>
+<pre><code># Simulates app.py lines 728-777 without CrewAI or the network.
+import threading
+
+def kickoff_crew(topic):
+    return f"report on {topic}", "stats"
+
+def capture_app_style(topic):
+    result_container = [("", "")]           # as in app.py line 728
+    def run_kickoff():
+        result_container[0] = kickoff_crew(topic)   # mutates the shared list
+    t = threading.Thread(target=run_kickoff)
+    t.start(); t.join()
+    return result_container[0]
+
+def capture_tidied(topic):
+    result = ("", "")
+    def run_kickoff():
+        result = kickoff_crew(topic)        # creates a NEW local name
+    t = threading.Thread(target=run_kickoff)
+    t.start(); t.join()
+    return result
+
+def capture_nonlocal(topic):
+    result = ("", "")
+    def run_kickoff():
+        nonlocal result                     # rebinds the enclosing name
+        result = kickoff_crew(topic)
+    t = threading.Thread(target=run_kickoff)
+    t.start(); t.join()
+    return result
+
+for f in (capture_app_style, capture_tidied, capture_nonlocal):
+    print(f.__name__, f("CrewAI"))</code></pre>
+      <p class="code-source">Output (Python 3.13), <code>extras/subprograms/pitfall_closure.py</code>:</p>
+<pre><code>capture_app_style ('report on CrewAI', 'stats')
+capture_tidied ('', '')
+capture_nonlocal ('report on CrewAI', 'stats')</code></pre>
+    </div>
+    <p>This is the parameter-passing rule of <a href="#passing">2d.4</a> again: Python can pass a shared object, but it never passes a variable, so only mutation (the app's list) or an explicit <code>nonlocal</code> declaration lets the inner function change what the outer function sees.</p>
 
     <nav class="pager" aria-label="Page navigation">
       <a href="control-structures.html">&larr; 2c Control Structures</a>
